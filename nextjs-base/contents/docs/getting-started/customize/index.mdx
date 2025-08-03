@@ -1,93 +1,73 @@
+# Liên hệ & Hỗ trợ (Contact & Support)
+
+Với tinh thần *"Vượt Giới Hạn - Kiến Tạo Tương Lai"* (**Beyond Limits, Into Innovation**), Câu lạc bộ Nghiên cứu Công nghệ & Đổi mới (**RTIC**) luôn mở rộng cánh cửa để kết nối, chia sẻ và hợp tác.  
+Hoạt động dưới sự định hướng của Bộ môn Trí tuệ nhân tạo, chúng tôi là cầu nối giữa sinh viên, nhà trường và cộng đồng công nghệ.
+
+Để nhận được sự hỗ trợ nhanh chóng và chính xác nhất, vui lòng liên hệ với chúng tôi qua các kênh dưới đây.
+
 ---
-title: Customize
-description: This guide provides instructions on customizing our application.
+
+## 1. Địa chỉ sinh hoạt & Cố vấn chuyên môn
+
+Đây là nơi diễn ra các hoạt động chính thức và là nơi bạn có thể tìm đến để được tư vấn trực tiếp từ các cố vấn học thuật.
+
+- **Địa chỉ CLB:**  
+  Phòng Lab A, Tòa nhà A, Trường Đại học Sư phạm Kỹ thuật TP. Hồ Chí Minh.  
+  Số 01, Võ Văn Ngân, Phường Linh Chiểu, TP. Thủ Đức, TP. Hồ Chí Minh.
+
+- **Cố vấn chuyên môn:**  
+  - Thầy: **ThS. Lê Minh Tân** – Giảng viên Bộ môn Trí tuệ nhân tạo, Khoa CNTT.  
+  - **Nội dung hỗ trợ:** Các vấn đề cần tư vấn chuyên sâu về học thuật, định hướng nghiên cứu khoa học và các đề xuất cần sự bảo trợ chuyên môn.
+
 ---
 
-## Markdown Options
+## 2. Liên hệ Ban Chủ nhiệm (Điều hành chung)
 
-To customize Markdown parsing, navigate to `@lib/markdown.ts` and locate the `parseMdx` function. You can add your desired plugins in the `mdxOptions`. Here’s an example:
+Ban Chủ nhiệm là đầu mối chính cho các vấn đề chiến lược, đối ngoại và các đề xuất hợp tác quan trọng.
 
-```ts:lib/markdown.ts
-async function parseMdx<Frontmatter>(rawMdx: string) {
-    return await compileMDX<Frontmatter>({
-        source: rawMdx,
-        options: {
-            parseFrontmatter: true,
-            mdxOptions: {
-                // Add your plugins here
-                rehypePlugins: [Shiki],
-                remarkPlugins: [remarkGfm],
-            },
-        },
-        components,
-    });
-}
-```
+- **Phụ trách:**  
+  - **Chủ nhiệm:** Hồ Việt Anh  
+  - **Phó Chủ nhiệm:** Đỗ Kiến Hưng  
+- **Email Ban Chủ nhiệm:** bcn.rtic.fit@hcmute.edu.vn  
 
-## Fonts
+**Vui lòng liên hệ khi bạn là:**  
+- Doanh nghiệp, tổ chức muốn đề xuất hợp tác, tài trợ.  
+- Các đơn vị trong và ngoài trường muốn phối hợp tổ chức sự kiện.  
+- Có những góp ý mang tính chiến lược cho sự phát triển của CLB.
 
-Currently, this project uses the `Space_Grotesk` font. If you want to use other fonts, you can change the configuration in the main layout as shown below:
+---
 
-### Google Fonts
+## 3. Liên hệ trực tiếp các Ban chức năng
 
-To use a Google font, import your desired font from `next/font/google`, initialize it with options, and apply the variable to the `body`:
+Để giải quyết các vấn đề cụ thể một cách hiệu quả, hãy liên hệ trực tiếp với các Trưởng ban phụ trách.
 
-```tsx:app/layout.tsx
-import { Space_Grotesk } from "next/font/google";
+### Ban Học thuật (Academic Department)
+- **Trưởng ban:** Trần Minh Khánh  
+- **Email:** hoc-thuat.rtic.fit@hcmute.edu.vn  
+- **Nội dung:** Đăng ký báo cáo seminar, đề xuất dự án nghiên cứu, hỏi đáp chuyên môn, ý tưởng workshop kỹ thuật.
 
-const fontSans = Space_Grotesk({
-    display: "swap",
-    variable: "--font-regular",
-    weight: "400",
-    subsets: ["latin"],
-});
+### Ban Hành chính & Sự kiện (Administration & Events Department)
+- **Trưởng ban:** Nguyễn Văn Quang Duy  
+- **Email:** sukien.rtic.fit@hcmute.edu.vn  
+- **Nội dung:** Thắc mắc về quy trình tuyển thành viên, các vấn đề nhân sự, công tác tổ chức và hậu cần sự kiện.
 
-export default function RootLayout({ children }) {
-    return (
-        <html lang="en">
-            <body className={`${fontSans.variable} font-regular`}>
-                {children}
-            </body>
-        </html>
-    );
-}
-```
+### Ban Truyền thông (Media & Communications Department)
+- **Trưởng ban:** Nguyễn Đặng Quốc Anh  
+- **Email:** truyenthong.rtic.fit@hcmute.edu.vn  
+- **Nội dung:** Hợp tác truyền thông, góp ý về nội dung Fanpage/Website, gửi thông tin cần quảng bá.
 
-### Local Fonts
+---
 
-To use a local font, you need to use the local font loader from Next.js. Pass the options and apply them to the `body`:
+## 4. Kết nối cùng chúng tôi trên không gian số
 
-```tsx:app/layout.tsx
-import localFont from "next/font/local";
+Hãy theo dõi các kênh chính thức của **RTIC** để không bỏ lỡ bất kỳ thông tin quan trọng và thú vị nào!
 
-const geistSans = localFont({
-    src: "./fonts/GeistVF.woff",
-    variable: "--font-regular",
-    weight: "100 900",
-});
+- Facebook Fanpage:  
+  **Tên trang:** HCM UTE Research on Technology and Innovation Club  
+  **Địa chỉ:** [facebook.com/hcmute.rtic](https://facebook.com/hcmute.rtic)  
+  *Đây là kênh cập nhật nhanh nhất về các sự kiện, workshop, bài viết chuyên môn và các đợt tuyển thành viên.*
 
-export default function RootLayout({ children }) {
-    return (
-        <html lang="en">
-            <body className={`${geistSans.variable} font-regular`}>
-                {children}
-            </body>
-        </html>
-    );
-}
-```
-
-For both options, ensure that you add the variable to `tailwind.config.ts`:
-
-```ts:tailwind.config.ts
-{
-    // ...
-    extend: {
-        fontFamily: {
-            regular: ["var(--font-regular)"],
-        },
-    }
-}
-```
-
-For theme and colors, refer to the [Theme section](/docs/getting-started/themes)
+- GitHub Organization:  
+  **Tên tổ chức:** RTIC-HCMUTE  
+  **Địa chỉ:** [Link đến GitHub của CLB](https://github.com/RTIC-HCMUTE)  
+  *Nơi lưu trữ và phát triển các dự án mã nguồn mở, sản phẩm công nghệ của CLB.*
