@@ -6,7 +6,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Fragment } from "react";
+import { breadcrumbMap } from "./config-breadcrumb";
+import React, { Fragment } from "react";
+
+
 
 export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
   return (
@@ -14,7 +17,9 @@ export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink>Docs</BreadcrumbLink>
+            <BreadcrumbLink>
+              {breadcrumbMap["docs"] || "Docs"}
+            </BreadcrumbLink>
           </BreadcrumbItem>
           {paths.map((path, index) => (
             <Fragment key={path}>
@@ -22,11 +27,11 @@ export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
               <BreadcrumbItem>
                 {index < paths.length - 1 ? (
                   <BreadcrumbLink className="a">
-                    {toTitleCase(path)}
+                    {breadcrumbMap[path] || toTitleCase(path)}
                   </BreadcrumbLink>
                 ) : (
                   <BreadcrumbPage className="b">
-                    {toTitleCase(path)}
+                    {breadcrumbMap[path] || toTitleCase(path)}
                   </BreadcrumbPage>
                 )}
               </BreadcrumbItem>
@@ -39,9 +44,8 @@ export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
 }
 
 function toTitleCase(input: string): string {
-  const words = input.split("-");
-  const capitalizedWords = words.map(
-    (word) => word.charAt(0).toUpperCase() + word.slice(1)
-  );
-  return capitalizedWords.join(" ");
+  return input
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
