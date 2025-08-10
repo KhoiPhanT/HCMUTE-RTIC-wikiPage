@@ -49,29 +49,90 @@ export default async function BlogPage(props: PageProps) {
   const params = await props.params;
   const { slug } = params;
 
-  // Tạm thời chuyển hướng về trang blog chính
-  // Sẽ implement chi tiết blog sau
+  let blogDetail;
+  try {
+    blogDetail = await fetchBlogDetail(slug);
+    console.log("📖 Blog detail fetched:", blogDetail);
+  } catch (error) {
+    console.error("❌ Error fetching blog detail for slug:", slug, error);
+    notFound();
+  }
+
+  if (!blogDetail) {
+    console.log("📭 No blog detail found for slug:", slug);
+    notFound();
+  }
+
+  const { frontmatter, content } = blogDetail;
+
   return (
-    <div className="lg:w-[60%] sm:[95%] md:[75%] mx-auto">
+    <div className="lg:w-[70%] sm:w-[95%] md:w-[85%] mx-auto">
+      {/* Back button */}
       <Link
         className={buttonVariants({
           variant: "link",
-          className: "!mx-0 !px-0 mb-7 !-ml-1 ",
+          className: "!mx-0 !px-0 mb-7 !-ml-1",
         })}
         href="/blog"
       >
-        <ArrowLeftIcon className="w-4 h-4 mr-1.5" /> Back to blog
+        <ArrowLeftIcon className="w-4 h-4 mr-1.5" /> Quay lại blog
       </Link>
-      <div className="flex flex-col gap-3 pb-7 w-full mb-2 text-center">
-        <h1 className="sm:text-3xl text-2xl font-extrabold">
-          Blog Detail Coming Soon
+
+      {/* Blog header */}
+      <article className="pb-8">
+        {/* Cover image */}
+        {frontmatter.cover && (
+          <div className="mb-8 rounded-lg overflow-hidden">
+            <Image
+              src={frontmatter.cover}
+              alt={frontmatter.title}
+              width={800}
+              height={400}
+              className="w-full h-64 sm:h-80 object-cover"
+              priority
+            />
+          </div>
+        )}
+
+        {/* Title */}
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 leading-tight">
+          {frontmatter.title}
         </h1>
-        <p className="text-muted-foreground">
-          Trang chi tiết blog cho "{slug}" sẽ được implement sau.
-        </p>
-        <p className="text-muted-foreground">
-          Hiện tại chỉ hiển thị danh sách blog.
-        </p>
+
+        {/* Description */}
+        {frontmatter.description && (
+          <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+            {frontmatter.description}
+          </p>
+        )}
+
+        {/* Meta info */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8 pb-6 border-b">
+          <Authors authors={frontmatter.authors} />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>•</span>
+            <time>{formatDate(frontmatter.date)}</time>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="prose prose-neutral dark:prose-invert max-w-none">
+          <MarkdownRenderer content={content} />
+        </div>
+      </article>
+
+      {/* Navigation */}
+      <div className="mt-12 pt-8 border-t">
+        <Link
+          className={buttonVariants({
+            variant: "outline",
+            className: "w-full sm:w-auto",
+          })}
+          href="/blog"
+        >
+          <ArrowLeftIcon className="w-4 h-4 mr-2" />
+          Xem tất cả bài viết
+        </Link>
       </div>
     </div>
   );

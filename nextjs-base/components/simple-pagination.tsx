@@ -13,31 +13,38 @@ export function SimplePagination({
   totalPages,
   onPageChange,
 }: SimplePaginationProps) {
-  if (totalPages <= 1) return null;
+  if (totalPages <= 1) {
+    return null;
+  }
+  
+  const isFirstPage = currentPage <= 1;
+  const isLastPage = currentPage >= totalPages;
 
   return (
     <div className="flex items-center justify-center gap-2 mt-8">
       <Button
         variant="outline"
         size="sm"
-        onClick={() => onPageChange(0)}
-        disabled={currentPage <= 0}
+        onClick={() => onPageChange(1)}
+        disabled={isFirstPage}
+        className={`transition-all ${isFirstPage ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary hover:text-primary-foreground'}`}
       >
-        First
+        Đầu
       </Button>
       
       <Button
         variant="outline"
         size="sm"
         onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage <= 0}
+        disabled={isFirstPage}
+        className={`transition-all ${isFirstPage ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary hover:text-primary-foreground'}`}
       >
-        Previous
+        Trước
       </Button>
       
       <div className="flex items-center gap-2 px-4">
         <span className="text-sm">
-          Page {currentPage + 1} of {totalPages}
+          Trang {currentPage} / {totalPages}
         </span>
       </div>
       
@@ -45,18 +52,20 @@ export function SimplePagination({
         variant="outline"
         size="sm"
         onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage >= totalPages - 1}
+        disabled={isLastPage}
+        className={`transition-all ${isLastPage ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary hover:text-primary-foreground'}`}
       >
-        Next
+        Sau
       </Button>
       
       <Button
         variant="outline"
         size="sm"
-        onClick={() => onPageChange(totalPages - 1)}
-        disabled={currentPage >= totalPages - 1}
+        onClick={() => onPageChange(totalPages)}
+        disabled={isLastPage}
+        className={`transition-all ${isLastPage ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary hover:text-primary-foreground'}`}
       >
-        Last
+        Cuối
       </Button>
     </div>
   );

@@ -1,7 +1,7 @@
 // Blog API client for frontend
 const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "https://api.hcmutertic.com/api/blog-posts";
 
-// console.log("🔗 Blog API Base URL:", API_BASE);
+
 
 // Types from markdown.ts
 export type Author = {
@@ -66,19 +66,17 @@ export async function fetchBlogs(
 
 // 1a. Lấy danh sách blog với thông tin pagination
 export async function fetchBlogsWithPagination(
-  page: number = 0, 
+  page: number = 1, 
   size: number = 10, 
   search?: string, 
   tag?: string
 ): Promise<BlogsResponse> {
-  console.log("🚀 fetchBlogsWithPagination called with UI page:", page, "API page:", page + 1);
-  
   try {
     // Tạo URL với query parameters theo API doc
     const params = new URLSearchParams();
     
-    // Basic pagination parameters - Convert 0-based to 1-based for API
-    params.append('page', (page + 1).toString()); // Convert to 1-based for API
+    // Basic pagination parameters - Convert UI 1-based to API 0-based
+    params.append('page', (page - 1).toString()); // Convert UI page 1 to API page 0
     params.append('size', size.toString());
     
     // Optional search parameters
@@ -86,7 +84,6 @@ export async function fetchBlogsWithPagination(
     if (tag) params.append('tag', tag);
 
     const url = `${API_BASE}?${params.toString()}`;
-    // console.log("🌐 Fetching from URL:", url);
 
     const res = await fetch(url, {
       method: "GET",
@@ -98,12 +95,11 @@ export async function fetchBlogsWithPagination(
       mode: "cors"
     });
     
-    // console.log("📊 Fetch completed. Status:", res.status, "OK:", res.ok);
+
 
     if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status} ${res.statusText}`);
     
     const data = await res.json();
-    // console.log("🔍 API Response:", data);
     
     // API trả về format { data: [...], pagination: {...} } theo API doc
     const blogsData = data.data || [];
@@ -125,24 +121,19 @@ export async function fetchBlogsWithPagination(
       tags: blog.tags || []
     }));
 
-    // Transform pagination data - API trả về 1-based, chuyển về 0-based cho UI
+    // Transform pagination data - API trả về 1-based trong response, convert để UI hiển thị đúng
     const pagination: PaginationInfo = {
       totalItems: paginationData.totalItems || 0,
       totalPages: paginationData.totalPages || 0,
-      currentPage: (paginationData.currentPage || 1) - 1, // Convert 1-based to 0-based
-      nextPage: paginationData.nextPage ? paginationData.nextPage - 1 : null, // Convert to 0-based
-      prevPage: paginationData.prevPage ? paginationData.prevPage - 1 : null  // Convert to 0-based
+      currentPage: paginationData.currentPage || 1, // API returns 1-based, keep for UI display
+      nextPage: paginationData.nextPage, // Keep as is
+      prevPage: paginationData.prevPage  // Keep as is
     };
-    
-    console.log("📄 Pagination transform:", {
-      "API response": paginationData,
-      "UI pagination": pagination
-    });
 
     return { blogs, pagination };
   } catch (error) {
     console.error("❌ Error fetching blogs with pagination:", error);
-    console.log("🔄 Returning fallback mock data...");
+
     
     // Fallback to mock data for development
     return { 
@@ -193,7 +184,7 @@ export async function fetchBlogsWithPagination(
       pagination: { 
         totalItems: 3, 
         totalPages: 1, 
-        currentPage: 0, 
+        currentPage: 1, 
         nextPage: null, 
         prevPage: null 
       } 
@@ -206,10 +197,10 @@ export async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse 
   try {
     // API expect query parameter: /api/blogs/{slug}?slug={slug}
     const url = `${API_BASE}/${slug}?slug=${slug}`;
-    console.log("Fetching blog detail from:", url);
+
     
     const res = await fetch(url, { cache: "no-store" });
-    console.log("Response status:", res.status);
+
     
     if (!res.ok) {
       if (res.status === 404) return null;
@@ -217,25 +208,33 @@ export async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse 
     }
     
     const data: ApiResponse<any> = await res.json();
-    console.log("API Response:", data);
+    console.log("🔍 Raw blog detail response:", JSON.stringify(data, null, 2));
     
-    const responseBody = data.Body;
+    const responseBody = data.Body || data;
+    console.log("📦 Response body:", JSON.stringify(responseBody, null, 2));
     
-    // API trả về: { frontmatterResponse: {...}, content: "..." }
-    const frontmatter = responseBody.frontmatterResponse;
+    // API có thể trả về format khác nhau, cần check structure
+    const frontmatter = responseBody.frontmatterResponse || responseBody;
     
     const result = {
       frontmatter: {
-        title: frontmatter.title,
-        description: frontmatter.description,
-        date: frontmatter.date,
-        authors: frontmatter.authors || [],
-        cover: frontmatter.cover || '/default-cover.jpg'
+        title: frontmatter.title || 'Untitled',
+        description: frontmatter.description || frontmatter.shortContent || '',
+        date: frontmatter.date || frontmatter.publishedAt || new Date().toISOString(),
+        authors: frontmatter.authors || (frontmatter.authorName ? [{ 
+          username: frontmatter.authorName, 
+          handle: 'author', 
+          avatar: '', 
+          handleUrl: '#' 
+        }] : []),
+        cover: frontmatter.cover || frontmatter.thumbnailUrl || '/default-cover.jpg'
       },
-      content: responseBody.content
+      content: responseBody.content || frontmatter.content || "Nội dung không có sẵn."
     };
     
-    console.log("Processed result:", result);
+    console.log("✅ Processed blog detail result:", JSON.stringify(result, null, 2));
+    
+
     return result;
   } catch (error) {
     console.error("Error fetching blog detail:", error);

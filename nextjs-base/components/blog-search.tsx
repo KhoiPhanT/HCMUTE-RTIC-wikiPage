@@ -30,7 +30,7 @@ export function BlogSearch({ onSearch, loading }: BlogSearchProps) {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1">
           <Input
-            placeholder="Search blogs..."
+            placeholder="Tìm kiếm bài viết..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             disabled={loading}
@@ -39,7 +39,7 @@ export function BlogSearch({ onSearch, loading }: BlogSearchProps) {
         </div>
         <div className="flex-1">
           <Input
-            placeholder="Filter by tag..."
+            placeholder="Lọc theo thẻ..."
             value={tag}
             onChange={(e) => setTag(e.target.value)}
             disabled={loading}
@@ -49,7 +49,7 @@ export function BlogSearch({ onSearch, loading }: BlogSearchProps) {
         <div className="flex gap-2">
           <Button type="submit" disabled={loading} size="sm">
             <SearchIcon className="w-4 h-4 mr-2" />
-            Search
+            Tìm kiếm
           </Button>
           {(search || tag) && (
             <Button 
@@ -60,16 +60,16 @@ export function BlogSearch({ onSearch, loading }: BlogSearchProps) {
               size="sm"
             >
               <XIcon className="w-4 h-4 mr-2" />
-              Clear
+              Xóa
             </Button>
           )}
         </div>
       </div>
       {(search || tag) && (
         <div className="mt-2 text-sm text-muted-foreground">
-          {search && <span>Search: "{search}"</span>}
+          {search && <span>Tìm kiếm: "{search}"</span>}
           {search && tag && <span> • </span>}
-          {tag && <span>Tag: "{tag}"</span>}
+          {tag && <span>Thẻ: "{tag}"</span>}
         </div>
       )}
     </form>

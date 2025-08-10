@@ -11,6 +11,7 @@ import {
 import { formatDate2, stringToDate } from "@/lib/utils";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { BlogPagination } from "@/components/blog-pagination";
 import { SimplePagination } from "@/components/simple-pagination";
 import { BlogSearch } from "@/components/blog-search";
@@ -26,28 +27,18 @@ export function BlogList({ initialData }: BlogListProps) {
   const [currentSearch, setCurrentSearch] = useState("");
   const [currentTag, setCurrentTag] = useState("");
 
-  // console.log("📊 BlogList received initialData:", initialData);
+
 
   const handlePageChange = async (page: number) => {
-    console.log("🔄 handlePageChange called with page:", page);
-    console.log("📊 Current state:", {
-      currentPage: blogsData.pagination.currentPage,
-      totalPages: blogsData.pagination.totalPages,
-      loading
-    });
-    
-    // Don't fetch if already loading
+    // Không fetch nếu đang loading
     if (loading) {
-      console.log("⏳ Already loading, skipping...");
       return;
     }
     
-    // Validate page number
-    const validPage = Math.max(0, Math.min(page, blogsData.pagination.totalPages - 1));
-    console.log("✅ Valid page:", validPage);
+    // Validate số trang (1-based)
+    const validPage = Math.max(1, Math.min(page, blogsData.pagination.totalPages));
     
     if (validPage === blogsData.pagination.currentPage) {
-      console.log("📍 Same page, no need to fetch");
       return; 
     }
     
@@ -55,13 +46,11 @@ export function BlogList({ initialData }: BlogListProps) {
     setError("");
     
     try {
-      console.log("🌐 Fetching page:", validPage);
       const newData = await fetchBlogsWithPagination(validPage, 10, currentSearch, currentTag);
-      console.log("✅ Got new data:", newData.pagination);
       setBlogsData(newData);
     } catch (error) {
-      console.error("❌ Error fetching page:", error);
-      setError("Failed to load blogs. Please try again.");
+      console.error("Lỗi khi tải trang:", error);
+      setError("Không thể tải bài viết. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -73,47 +62,22 @@ export function BlogList({ initialData }: BlogListProps) {
     setLoading(true);
     setError("");
     try {
-      const newData = await fetchBlogsWithPagination(0, 10, search, tag);
+      const newData = await fetchBlogsWithPagination(1, 10, search, tag);
       setBlogsData(newData);
     } catch (error) {
-      console.error("❌ Error searching blogs:", error);
-      setError("Failed to search blogs. Please try again.");
+      console.error("Lỗi khi tìm kiếm:", error);
+      setError("Không thể tìm kiếm bài viết. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Tạm thời disable sorting để debug pagination
-  // const sortedBlogs = blogsData.blogs.sort(
-  //   (a, b) => stringToDate(b.date).getTime() - stringToDate(a.date).getTime()
-  // );
-  const sortedBlogs = blogsData.blogs; // API đã sort sẵn theo publishedAt
+  // API đã sắp xếp theo ngày xuất bản
+  const sortedBlogs = blogsData.blogs;
 
   return (
     <>
-      {/* Debug controls - Only show in development */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="flex items-center gap-2 mb-4 p-3 bg-muted/20 rounded-lg">
-          <span className="text-sm font-medium">Debug:</span>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={() => handlePageChange(0)}
-          >
-            Go to Page 1
-          </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            onClick={() => handlePageChange(1)}
-          >
-            Go to Page 2
-          </Button>
-          <span className="text-sm text-muted-foreground">
-            Current: {blogsData.pagination.currentPage + 1}/{blogsData.pagination.totalPages}
-          </span>
-        </div>
-      )}
+
       
       <BlogSearch onSearch={handleSearch} loading={loading} />
       
@@ -124,7 +88,7 @@ export function BlogList({ initialData }: BlogListProps) {
             onClick={() => window.location.reload()} 
             className="text-sm text-destructive hover:underline mt-2"
           >
-            Click here to reload the page
+            Nhấn để tải lại trang
           </button>
         </div>
       )}
@@ -165,8 +129,8 @@ export function BlogList({ initialData }: BlogListProps) {
           ))
         ) : error ? (
           <div className="col-span-full text-center py-12">
-            <p className="text-muted-foreground text-lg">Unable to load blogs</p>
-            <p className="text-muted-foreground text-sm">Please check the console for more details</p>
+            <p className="text-muted-foreground text-lg">Không thể tải bài viết</p>
+            <p className="text-muted-foreground text-sm">Vui lòng kiểm tra kết nối internet và thử lại</p>
           </div>
         ) : sortedBlogs.length > 0 ? (
           sortedBlogs.map((blog) => (
@@ -174,11 +138,11 @@ export function BlogList({ initialData }: BlogListProps) {
           ))
         ) : (
           <div className="col-span-full text-center py-12">
-            <p className="text-muted-foreground text-lg">No blogs found</p>
+            <p className="text-muted-foreground text-lg">Không tìm thấy bài viết</p>
             <p className="text-muted-foreground text-sm">
               {currentSearch || currentTag 
-                ? "Try adjusting your search criteria" 
-                : "No blogs are available at the moment"}
+                ? "Thử điều chỉnh từ khóa tìm kiếm" 
+                : "Hiện tại chưa có bài viết nào"}
             </p>
           </div>
         )}
@@ -193,7 +157,7 @@ export function BlogList({ initialData }: BlogListProps) {
           />
           
           <div className="text-center text-sm text-muted-foreground mt-4">
-            Showing {blogsData.blogs.length} of {blogsData.pagination.totalItems} posts
+            Hiển thị {blogsData.blogs.length} trong {blogsData.pagination.totalItems} bài viết
           </div>
         </>
       )}
@@ -211,7 +175,8 @@ function BlogCard({
   tags,
 }: BlogMdxFrontmatter & { slug: string }) {
   return (
-    <article className="group bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
+    <Link href={`/blog/${slug}`} className="block h-full">
+      <article className="group bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
       {/* Image Container */}
       <div className="relative overflow-hidden">
         <Image
@@ -262,7 +227,7 @@ function BlogCard({
             <AvatarGroup users={authors} />
             <div className="flex flex-col">
               <span className="text-sm font-medium text-foreground">
-                {authors[0]?.username || 'Unknown Author'}
+                {authors[0]?.username || 'Tác giả'}
               </span>
               <time className="text-xs text-muted-foreground">
                 {formatDate2(date)}
@@ -270,9 +235,9 @@ function BlogCard({
             </div>
           </div>
           
-          {/* Read More Indicator */}
+          {/* Đọc thêm */}
           <div className="flex items-center text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <span className="mr-1">Read more</span>
+            <span className="mr-1">Đọc thêm</span>
             <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
@@ -280,13 +245,8 @@ function BlogCard({
         </div>
       </div>
 
-      {/* Debug Info - Will be removed later */}
-      <div className="px-6 pb-4">
-        <p className="text-xs text-muted-foreground/60 italic">
-          Slug: {slug} • Coming soon
-        </p>
-      </div>
-    </article>
+      </article>
+    </Link>
   );
 }
 

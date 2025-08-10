@@ -11,16 +11,16 @@ export default async function BlogIndexPage() {
   let initialData;
   
   try {
-    initialData = await fetchBlogsWithPagination(0, 10);
+    initialData = await fetchBlogsWithPagination(1, 10);
   } catch (error) {
-    console.error("Error fetching initial blog data:", error);
+    console.error("Lỗi khi tải dữ liệu blog ban đầu:", error);
     // Fallback data
     initialData = {
       blogs: [],
       pagination: {
         totalItems: 0,
         totalPages: 0,
-        currentPage: 0,
+        currentPage: 1,
         nextPage: null,
         prevPage: null
       }
@@ -31,13 +31,13 @@ export default async function BlogIndexPage() {
     <div className="flex flex-col gap-1 sm:min-h-[91vh] min-h-[88vh] pt-2">
       <div className="mb-7 flex flex-col gap-2">
         <h1 className="sm:text-3xl text-2xl font-extrabold">
-          The latest blogs of this product
+          Bài viết mới nhất
         </h1>
         <p className="text-muted-foreground sm:text-[16.5px] text-[14.5px]">
-          All the latest blogs and news, straight from the team.
+          Tất cả bài viết và tin tức mới nhất từ đội ngũ của chúng tôi.
         </p>
         <p className="text-sm text-muted-foreground">
-          Total: {initialData.pagination.totalItems} posts
+          Tổng cộng: {initialData.pagination.totalItems} bài viết
         </p>
       </div>
       
