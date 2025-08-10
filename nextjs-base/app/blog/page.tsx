@@ -36,9 +36,7 @@ export default async function BlogIndexPage() {
         <p className="text-muted-foreground sm:text-[16.5px] text-[14.5px]">
           Tất cả bài viết và tin tức mới nhất từ đội ngũ của chúng tôi.
         </p>
-        <p className="text-sm text-muted-foreground">
-          Tổng cộng: {initialData.pagination.totalItems} bài viết
-        </p>
+       
       </div>
       
       <Suspense fallback={<BlogsSkeleton />}>

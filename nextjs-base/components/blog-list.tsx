@@ -8,7 +8,7 @@ import {
   BlogsResponse,
   fetchBlogsWithPagination,
 } from "@/lib/blog-api";
-import { formatDate2, stringToDate } from "@/lib/utils";
+import { formatDate2, stringToDate, stripMarkdown } from "@/lib/utils";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -218,7 +218,7 @@ function BlogCard({
 
         {/* Description */}
         <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
-          {description}
+          {stripMarkdown(description)}
         </p>
 
         {/* Author & Date */}

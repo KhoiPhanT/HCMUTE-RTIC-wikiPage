@@ -117,3 +117,32 @@ export function getIconName(name: string) {
   const ext = splittedNames[splittedNames.length - 1];
   return fileExtensionIconMap[ext as keyof typeof fileExtensionIconMap];
 }
+
+export function stripMarkdown(text: string): string {
+  if (!text) return '';
+  
+  return text
+    // Remove headers (# ## ### etc.)
+    .replace(/^#{1,6}\s+/gm, '')
+    // Remove bold/italic (**text** *text*)
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    // Remove inline code (`code`)
+    .replace(/`([^`]+)`/g, '$1')
+    // Remove links [text](url)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    // Remove images ![alt](url)
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    // Remove blockquotes (> text)
+    .replace(/^>\s+/gm, '')
+    // Remove horizontal rules (--- or ***)
+    .replace(/^[-*]{3,}$/gm, '')
+    // Remove list markers (- * +)
+    .replace(/^[\s]*[-*+]\s+/gm, '')
+    // Remove numbered lists (1. 2. etc.)
+    .replace(/^[\s]*\d+\.\s+/gm, '')
+    // Remove extra whitespace and newlines
+    .replace(/\n\s*\n/g, '\n')
+    .replace(/\n/g, ' ')
+    .trim();
+}
