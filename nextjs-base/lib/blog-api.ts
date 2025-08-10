@@ -1,5 +1,7 @@
 // Blog API client for frontend
-const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "http://localhost:8081/api/blogs";
+const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "https://api.hcmutertic.com/api/blog-posts";
+
+// console.log("🔗 Blog API Base URL:", API_BASE);
 
 // Types from markdown.ts
 export type Author = {
@@ -15,6 +17,7 @@ export type BlogMdxFrontmatter = {
   date: string;
   authors: Author[];
   cover: string;
+  tags?: string[];
 };
 
 export type BlogWithSlug = BlogMdxFrontmatter & { slug: string };
@@ -22,6 +25,19 @@ export type BlogWithSlug = BlogMdxFrontmatter & { slug: string };
 export type BlogDetailResponse = {
   frontmatter: BlogMdxFrontmatter;
   content: any; // ReactNode content from API
+};
+
+export type PaginationInfo = {
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  nextPage: number | null;
+  prevPage: number | null;
+};
+
+export type BlogsResponse = {
+  blogs: BlogWithSlug[];
+  pagination: PaginationInfo;
 };
 
 // API Response wrapper type
@@ -32,30 +48,156 @@ type ApiResponse<T> = {
 
 // API Functions
 
-// 1. Lấy danh sách blog - GET /api/blogs
-export async function fetchBlogs(): Promise<BlogWithSlug[]> {
+// 1. Lấy danh sách blog - GET /api/blog-posts với pagination
+export async function fetchBlogs(
+  page: number = 0, 
+  size: number = 10, 
+  search?: string, 
+  tag?: string
+): Promise<BlogWithSlug[]> {
   try {
-    const res = await fetch(API_BASE, { cache: "no-store" });
-    if (!res.ok) throw new Error("Failed to fetch blogs");
-    
-    const data: ApiResponse<any[]> = await res.json();
-    
-    // API trả về format {status, Body}, ta lấy Body
-    const blogs = data.Body || [];
-    
-    // Transform data để phù hợp với BlogWithSlug format
-    return blogs.map((blog: any) => ({
-      slug: blog.slug,
-      title: blog.title,
-      description: blog.description,
-      date: blog.date,
-      authors: blog.authors || [],
-      cover: blog.cover || '/default-cover.jpg'
-    }));
+    const response = await fetchBlogsWithPagination(page, size, search, tag);
+    return response.blogs;
   } catch (error) {
     console.error("Error fetching blogs:", error);
-    // Fallback to empty array if API fails
     return [];
+  }
+}
+
+// 1a. Lấy danh sách blog với thông tin pagination
+export async function fetchBlogsWithPagination(
+  page: number = 0, 
+  size: number = 10, 
+  search?: string, 
+  tag?: string
+): Promise<BlogsResponse> {
+  console.log("🚀 fetchBlogsWithPagination called with UI page:", page, "API page:", page + 1);
+  
+  try {
+    // Tạo URL với query parameters theo API doc
+    const params = new URLSearchParams();
+    
+    // Basic pagination parameters - Convert 0-based to 1-based for API
+    params.append('page', (page + 1).toString()); // Convert to 1-based for API
+    params.append('size', size.toString());
+    
+    // Optional search parameters
+    if (search) params.append('search', search);
+    if (tag) params.append('tag', tag);
+
+    const url = `${API_BASE}?${params.toString()}`;
+    // console.log("🌐 Fetching from URL:", url);
+
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+      mode: "cors"
+    });
+    
+    // console.log("📊 Fetch completed. Status:", res.status, "OK:", res.ok);
+
+    if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status} ${res.statusText}`);
+    
+    const data = await res.json();
+    // console.log("🔍 API Response:", data);
+    
+    // API trả về format { data: [...], pagination: {...} } theo API doc
+    const blogsData = data.data || [];
+    const paginationData = data.pagination || {};
+    
+    // Transform blogs data theo API doc format
+    const blogs = blogsData.map((blog: any) => ({
+      slug: blog.slug || blog.id?.toString() || blog.title?.toLowerCase().replace(/\s+/g, '-'),
+      title: blog.title || 'Untitled',
+      description: blog.shortContent || blog.content?.substring(0, 200) || 'No description available', // Dùng shortContent trước
+      date: blog.publishedAt || new Date().toISOString(),
+      authors: [{
+        avatar: '', 
+        handle: blog.authorName?.toLowerCase()?.replace(/\s+/g, '') || 'admin', 
+        username: blog.authorName || 'Admin', 
+        handleUrl: '#' 
+      }],
+      cover: blog.thumbnailUrl || '/default-cover.jpg',
+      tags: blog.tags || []
+    }));
+
+    // Transform pagination data - API trả về 1-based, chuyển về 0-based cho UI
+    const pagination: PaginationInfo = {
+      totalItems: paginationData.totalItems || 0,
+      totalPages: paginationData.totalPages || 0,
+      currentPage: (paginationData.currentPage || 1) - 1, // Convert 1-based to 0-based
+      nextPage: paginationData.nextPage ? paginationData.nextPage - 1 : null, // Convert to 0-based
+      prevPage: paginationData.prevPage ? paginationData.prevPage - 1 : null  // Convert to 0-based
+    };
+    
+    console.log("📄 Pagination transform:", {
+      "API response": paginationData,
+      "UI pagination": pagination
+    });
+
+    return { blogs, pagination };
+  } catch (error) {
+    console.error("❌ Error fetching blogs with pagination:", error);
+    console.log("🔄 Returning fallback mock data...");
+    
+    // Fallback to mock data for development
+    return { 
+      blogs: [
+        {
+          slug: "sample-blog-1",
+          title: "Sample Blog Post 1",
+          description: "This is a sample blog post description to demonstrate the layout while the API is being set up. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
+          date: new Date().toISOString(),
+          authors: [{ 
+            avatar: '', 
+            handle: 'demo', 
+            username: 'Demo Author', 
+            handleUrl: '#' 
+          }],
+          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+1",
+          tags: ["demo", "sample", "test"]
+        },
+        {
+          slug: "sample-blog-2", 
+          title: "Sample Blog Post 2",
+          description: "Another sample blog post to show the grid layout and styling. This helps visualize how the actual blog posts will appear once connected to the real API...",
+          date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+          authors: [{ 
+            avatar: '', 
+            handle: 'demo', 
+            username: 'Demo Author', 
+            handleUrl: '#' 
+          }],
+          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+2",
+          tags: ["tutorial", "guide"]
+        },
+        {
+          slug: "sample-blog-3",
+          title: "Sample Blog Post 3", 
+          description: "A third sample blog post to demonstrate pagination and multiple posts. The blog system is ready and waiting for real API data...",
+          date: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
+          authors: [{ 
+            avatar: '', 
+            handle: 'demo', 
+            username: 'Demo Author', 
+            handleUrl: '#' 
+          }],
+          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+3",
+          tags: ["development", "frontend"]
+        }
+      ], 
+      pagination: { 
+        totalItems: 3, 
+        totalPages: 1, 
+        currentPage: 0, 
+        nextPage: null, 
+        prevPage: null 
+      } 
+    };
   }
 }
 

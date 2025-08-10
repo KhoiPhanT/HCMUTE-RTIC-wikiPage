@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.freepik.com/**",
       },
+      {
+        protocol: "https",
+        hostname: "api.hcmutertic.com",
+        port: "",
+        pathname: "/api/v1/files/statics/**",
+      },
+      {
+        protocol: "https",
+        hostname: "via.placeholder.com",
+      },
     ],
   },
   // if used turbopack

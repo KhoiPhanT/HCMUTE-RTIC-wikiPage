@@ -47,11 +47,10 @@ export async function generateStaticParams() {
 
 export default async function BlogPage(props: PageProps) {
   const params = await props.params;
-
   const { slug } = params;
 
-  const res = await fetchBlogDetail(slug);
-  if (!res) notFound();
+  // Tạm thời chuyển hướng về trang blog chính
+  // Sẽ implement chi tiết blog sau
   return (
     <div className="lg:w-[60%] sm:[95%] md:[75%] mx-auto">
       <Link
@@ -63,31 +62,16 @@ export default async function BlogPage(props: PageProps) {
       >
         <ArrowLeftIcon className="w-4 h-4 mr-1.5" /> Back to blog
       </Link>
-      <div className="flex flex-col gap-3 pb-7 w-full mb-2">
-        <p className="text-muted-foreground text-sm">
-          {formatDate(res.frontmatter.date)}
-        </p>
+      <div className="flex flex-col gap-3 pb-7 w-full mb-2 text-center">
         <h1 className="sm:text-3xl text-2xl font-extrabold">
-          {res.frontmatter.title}
+          Blog Detail Coming Soon
         </h1>
-        <div className="mt-6 flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">Posted by</p>
-          <Authors authors={res.frontmatter.authors} />
-        </div>
-      </div>
-      <div className="!w-full">
-        <div className="w-full mb-7">
-          <Image
-            src={res.frontmatter.cover}
-            alt="cover"
-            width={700}
-            height={400}
-            className="w-full h-[400px] rounded-md border object-cover"
-          />
-        </div>
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
-          <MarkdownRenderer content={res.content} />
-        </div>
+        <p className="text-muted-foreground">
+          Trang chi tiết blog cho "{slug}" sẽ được implement sau.
+        </p>
+        <p className="text-muted-foreground">
+          Hiện tại chỉ hiển thị danh sách blog.
+        </p>
       </div>
     </div>
   );
