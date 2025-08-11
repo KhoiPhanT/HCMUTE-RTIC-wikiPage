@@ -2,7 +2,7 @@
 export const breadcrumbMap: Record<string, string> = {
     "docs": "RTIC Docs",
     "getting-started": "Về RTIC",
-    "introduction": "Giới thiệu về CLB RTIC",
+    "introduction": "Giới thiệu về RTIC",
     "installation": "Cách tham gia CLB",
     "quick-start-guide": "Phương pháp Nghiên cứu",
     "project-structure": "Cấu trúc Tổ chức",

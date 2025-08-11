@@ -120,9 +120,12 @@ export function getPreviousNext(path: string) {
 }
 
 function sluggify(text: string) {
-  const slug = text.toLowerCase().replace(/\s+/g, "-");
-  return slug.replace(/[^a-z0-9-]/g, "");
+  return text
+    .toLowerCase()
+    .replace(/\s+/g, "-") // khoảng trắng -> gạch ngang
+    .replace(/[^a-z0-9\u00C0-\u024F\u1E00-\u1EFF-]/g, ""); // giữ cả ký tự tiếng Việt
 }
+
 
 function getDocsContentPath(slug: string) {
   return path.join(process.cwd(), "/contents/docs/", `${slug}/index.mdx`);

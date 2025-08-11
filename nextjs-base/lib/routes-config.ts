@@ -10,11 +10,11 @@ export type EachRoute = {
 
 export const ROUTES: EachRoute[] = [
   {
-    title: "Về CLB RTIC",
+    title: "Về RTIC",
     href: "/getting-started",
     noLink: true,
     items: [
-      { title: "Giới thiệu về CLB RTIC", href: "/introduction" },
+      { title: "Giới thiệu về RTIC", href: "/introduction" },
       {
         title: "Cách tham gia CLB",
         href: "/installation",
