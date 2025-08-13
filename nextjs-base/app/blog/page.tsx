@@ -4,7 +4,7 @@ import { BlogList } from "@/components/blog-list";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "RTICDocs - Blog",
+  title: "RTICWIKI - Blog",
 };
 
 export default async function BlogIndexPage() {

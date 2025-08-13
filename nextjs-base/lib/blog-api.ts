@@ -1,5 +1,5 @@
 // Blog API client for frontend
-const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "https://api.hcmutertic.com/api/blog-posts";
+const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "https://api.hcmutertic.com/api/v1/blog-posts";
 
 
 

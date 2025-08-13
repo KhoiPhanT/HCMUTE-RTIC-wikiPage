@@ -7,6 +7,7 @@ import { SheetLeftbar } from "./leftbar";
 import { page_routes } from "@/lib/routes-config";
 import { SheetClose } from "@/components/ui/sheet";
 import AlgoliaSearch from "./algolia-search";
+import { AuthButtons } from "./auth/auth-buttons";
 
 export const NAVLINKS = [
   {
@@ -50,7 +51,8 @@ export function Navbar() {
         <div className="flex items-center sm:justify-normal justify-between sm:gap-3 ml-1 sm:w-fit w-[90%]">
           <AlgoliaSearch {...algolia_props} />
           <div className="flex items-center justify-between sm:gap-2">
-            <div className="flex ml-4 sm:ml-0">
+            <div className="flex ml-4 sm:ml-0 items-center gap-2">
+              <AuthButtons />
               <Link
                 href="https://github.com/HCMUTE-PTIC"
                 className={buttonVariants({
@@ -78,7 +80,7 @@ export function Logo() {
       alt="Logo"
       className="w-8 h-8 object-contain"
       />
-      <h2 className="text-md font-bold font-code">RTICDocs</h2>
+      <h2 className="text-md font-bold font-code">RTICwiki</h2>
     </Link>
   );
 }
