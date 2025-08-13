@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/components/contexts/auth-provider';
 import { ProtectedRoute } from '@/components/auth/protected-route';
 import { AvatarUpload } from '@/components/auth/avatar-upload';
+import { ChangePasswordModalSimple } from '@/components/auth/change-password-modal-simple';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,12 +27,13 @@ import {
 } from 'lucide-react';
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showAvatarUpload, setShowAvatarUpload] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [formData, setFormData] = useState({
-    fullName: user?.fullName || '',
+    fullName: (user?.fullName || user?.full_name) || '',
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,15 +45,36 @@ export default function ProfilePage() {
   };
 
   const handleSave = async () => {
+    if (!formData.fullName.trim()) {
+      alert('Vui lòng nhập họ và tên');
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // TODO: Implement update profile API call
-      console.log('Saving profile:', formData);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await updateProfile({
+        full_name: formData.fullName.trim()
+      });
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating profile:', error);
+      
+      let errorMessage = 'Cập nhật thông tin thất bại. Vui lòng thử lại.';
+      
+      if (error && typeof error === 'object' && 'statusCode' in error) {
+        switch ((error as any).statusCode) {
+          case 400:
+            errorMessage = 'Thông tin không hợp lệ. Vui lòng kiểm tra lại.';
+            break;
+          case 401:
+            errorMessage = 'Bạn cần đăng nhập lại để thực hiện thao tác này.';
+            break;
+          default:
+            errorMessage = (error as any).message || errorMessage;
+        }
+      }
+      
+      alert(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -59,7 +82,7 @@ export default function ProfilePage() {
 
   const handleCancel = () => {
     setFormData({
-      fullName: user?.fullName || '',
+      fullName: (user?.fullName || user?.full_name) || '',
     });
     setIsEditing(false);
   };
@@ -113,7 +136,7 @@ export default function ProfilePage() {
                   {/* Basic Info */}
                   <div className="mt-6">
                     <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                      {user?.fullName}
+                      {user?.fullName || user?.full_name}
                     </h2>
                     <p className="text-gray-600 dark:text-gray-400 mt-1">
                       {user?.email}
@@ -130,8 +153,8 @@ export default function ProfilePage() {
 
                     <div className="mt-4 flex items-center justify-center text-sm">
                       <Activity className="w-4 h-4 mr-2 text-green-500" />
-                      <span className={`font-medium ${user?.isActive ? 'text-green-600' : 'text-red-600'}`}>
-                        {user?.isActive ? 'Tài khoản hoạt động' : 'Tài khoản bị khóa'}
+                      <span className={`font-medium ${(user?.isActive ?? user?.is_active) ? 'text-green-600' : 'text-red-600'}`}>
+                        {(user?.isActive ?? user?.is_active) ? 'Tài khoản hoạt động' : 'Tài khoản bị khóa'}
                       </span>
                     </div>
                   </div>
@@ -159,21 +182,13 @@ export default function ProfilePage() {
                   variant="outline" 
                   className="w-full justify-start" 
                   size="sm"
-                  onClick={() => alert('Tính năng sẽ được thêm sau')}
+                  onClick={() => setShowChangePassword(true)}
                 >
                   <Key className="w-4 h-4 mr-2" />
                   Đổi mật khẩu
                 </Button>
                 
-                <Button 
-                  variant="outline" 
-                  className="w-full justify-start" 
-                  size="sm"
-                  onClick={() => alert('Tính năng sẽ được thêm sau')}
-                >
-                  <Settings className="w-4 h-4 mr-2" />
-                  Cài đặt bảo mật
-                </Button>
+               
                 
                 <Separator />
                 
@@ -388,29 +403,13 @@ export default function ProfilePage() {
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => alert('Tính năng đổi mật khẩu sẽ được thêm sau')}
+                      onClick={() => setShowChangePassword(true)}
                     >
                       Đổi mật khẩu
                     </Button>
                   </div>
 
-                  <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                    <div>
-                      <p className="font-medium text-gray-900 dark:text-gray-100">
-                        Xác thực 2 lớp
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Tăng cường bảo mật cho tài khoản
-                      </p>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => alert('Tính năng sẽ được thêm sau')}
-                    >
-                      Thiết lập
-                    </Button>
-                  </div>
+                
                 </div>
               </CardContent>
             </Card>
@@ -421,6 +420,12 @@ export default function ProfilePage() {
         <AvatarUpload
           isOpen={showAvatarUpload}
           onClose={() => setShowAvatarUpload(false)}
+        />
+
+        {/* Change Password Modal */}
+        <ChangePasswordModalSimple
+          isOpen={showChangePassword}
+          onClose={() => setShowChangePassword(false)}
         />
       </div>
     </ProtectedRoute>

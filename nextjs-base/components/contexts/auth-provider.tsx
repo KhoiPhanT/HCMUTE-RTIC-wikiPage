@@ -6,7 +6,9 @@ import {
   AuthContextType, 
   User, 
   LoginRequest, 
-  ResetPasswordRequest 
+  ChangePasswordRequest,
+  ResetPasswordRequest,
+  UpdateProfileRequest
 } from '../../types/auth';
 import { authApi, tokenStorage } from '../../lib/auth-api';
 
@@ -198,7 +200,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Change password - removed
+  // Change password
+  const changePassword = async (data: ChangePasswordRequest): Promise<void> => {
+    if (!state.accessToken) {
+      throw new Error('Not authenticated');
+    }
+    
+    await authApi.changePassword(data, state.accessToken);
+  };
 
   // Reset password
   const resetPassword = async (data: ResetPasswordRequest): Promise<void> => {
@@ -210,13 +219,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authApi.forgotPassword(email);
   };
 
+  // Verify email
+  const verifyEmail = async (token: string): Promise<void> => {
+    await authApi.verifyEmail(token);
+  };
+
+  // Update profile
+  const updateProfile = async (data: UpdateProfileRequest): Promise<User> => {
+    if (!state.accessToken) {
+      throw new Error('Not authenticated');
+    }
+    
+    const updatedUser = await authApi.updateProfile(data, state.accessToken);
+    
+    // Update user in state
+    dispatch({
+      type: 'SET_USER',
+      payload: updatedUser,
+    });
+    
+    return updatedUser;
+  };
+
+  // Update avatar
+  const updateAvatar = async (file: File): Promise<User> => {
+    if (!state.accessToken) {
+      throw new Error('Not authenticated');
+    }
+    
+    const updatedUser = await authApi.updateAvatar(file, state.accessToken);
+    
+    // Update user in state
+    dispatch({
+      type: 'SET_USER',
+      payload: updatedUser,
+    });
+    
+    return updatedUser;
+  };
+
   const contextValue: AuthContextType = {
     ...state,
     login,
     logout,
     refreshAuth,
+    changePassword,
     resetPassword,
     forgotPassword,
+    verifyEmail,
+    updateProfile,
+    updateAvatar,
   };
 
   return (

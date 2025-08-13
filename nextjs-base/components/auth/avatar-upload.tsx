@@ -13,7 +13,7 @@ interface AvatarUploadProps {
 }
 
 export function AvatarUpload({ isOpen, onClose }: AvatarUploadProps) {
-  const { user } = useAuth();
+  const { user, updateAvatar } = useAuth();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -76,12 +76,7 @@ export function AvatarUpload({ isOpen, onClose }: AvatarUploadProps) {
 
     setIsUploading(true);
     try {
-      // TODO: Implement actual upload to API
-      const formData = new FormData();
-      formData.append('avatar', selectedFile);
-
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await updateAvatar(selectedFile);
       
       console.log('Avatar uploaded successfully');
       onClose();
@@ -95,7 +90,26 @@ export function AvatarUpload({ isOpen, onClose }: AvatarUploadProps) {
       
     } catch (error) {
       console.error('Upload failed:', error);
-      alert('Upload thất bại. Vui lòng thử lại.');
+      
+      let errorMessage = 'Upload thất bại. Vui lòng thử lại.';
+      
+      if (error && typeof error === 'object' && 'statusCode' in error) {
+        switch ((error as any).statusCode) {
+          case 400:
+            errorMessage = 'File không hợp lệ hoặc quá lớn. Vui lòng chọn ảnh khác.';
+            break;
+          case 401:
+            errorMessage = 'Bạn cần đăng nhập lại để thực hiện thao tác này.';
+            break;
+          case 413:
+            errorMessage = 'File quá lớn. Vui lòng chọn ảnh nhỏ hơn 5MB.';
+            break;
+          default:
+            errorMessage = (error as any).message || errorMessage;
+        }
+      }
+      
+      alert(errorMessage);
     } finally {
       setIsUploading(false);
     }

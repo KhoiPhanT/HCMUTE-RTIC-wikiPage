@@ -18,12 +18,18 @@ export const NAVLINKS = [
     title: "Blog",
     href: "/blog",
   },
- 
   {
-    title: "Document",
-    href: "#",
+    title: "Projects",
+    href: "/projects",
   },
-
+  {
+    title: "Document", 
+    href: "/documents",
+  },
+  {
+    title: "Events",
+    href: "/events",
+  },
 ];
 
 const algolia_props = {

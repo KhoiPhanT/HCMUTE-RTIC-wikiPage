@@ -4,9 +4,22 @@ import {
   RefreshRequest, 
   RefreshResponse, 
   User, 
+  ChangePasswordRequest,
   ResetPasswordRequest,
+  UpdateProfileRequest,
   ApiError 
 } from '../types/auth';
+
+// Helper function to map API response to User interface
+function mapApiUserToUser(apiUser: any): User {
+  return {
+    ...apiUser,
+    // Map snake_case to camelCase for backwards compatibility
+    fullName: apiUser.full_name,
+    isActive: apiUser.is_active,
+    avatarUrl: apiUser.avatar_url,
+  };
+}
 
 const API_BASE_URL = 'https://api.hcmutertic.com';
 
@@ -128,10 +141,25 @@ export const authApi = {
       headers: getAuthHeader(accessToken),
     });
     
-    return handleApiResponse<User>(response);
+    const apiUser = await handleApiResponse<any>(response);
+    console.log('Raw API user response:', apiUser);
+    
+    const mappedUser = mapApiUserToUser(apiUser);
+    console.log('Mapped user:', mappedUser);
+    
+    return mappedUser;
   },
 
-  // Change password - removed
+  // Change password
+  async changePassword(data: ChangePasswordRequest, accessToken: string): Promise<string> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/change-password`, {
+      method: 'POST',
+      headers: getAuthHeader(accessToken),
+      body: JSON.stringify(data),
+    });
+    
+    return handleApiResponse<string>(response);
+  },
 
   // Forgot password
   async forgotPassword(email: string): Promise<void> {
@@ -152,7 +180,10 @@ export const authApi = {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        token: data.token,
+        newPassword: data.newPassword
+      }),
     });
     
     return handleApiResponse<string>(response);
@@ -168,6 +199,74 @@ export const authApi = {
     });
     
     await handleApiResponse<void>(response);
+  },
+
+  // Update profile
+  async updateProfile(data: UpdateProfileRequest, accessToken: string): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/api/v1/users/me`, {
+      method: 'PATCH',
+      headers: getAuthHeader(accessToken),
+      body: JSON.stringify(data),
+    });
+    
+    const apiUser = await handleApiResponse<any>(response);
+    console.log('Updated profile response:', apiUser);
+    
+    return mapApiUserToUser(apiUser);
+  },
+
+  // Update avatar
+  async updateAvatar(file: File, accessToken: string): Promise<User> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/users/me/avatar`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        // Don't set Content-Type for FormData, let browser set it with boundary
+      },
+      body: formData,
+    });
+    
+    const apiUser = await handleApiResponse<any>(response);
+    console.log('Updated avatar response:', apiUser);
+    
+    return mapApiUserToUser(apiUser);
+  },
+
+  // Update user by admin (multipart)
+  async updateUserMultipart(
+    userId: number,
+    data: { full_name?: string; role?: string },
+    avatar?: File,
+    accessToken?: string
+  ): Promise<User> {
+    const formData = new FormData();
+    
+    // Add query parameters to URL
+    const url = new URL(`${API_BASE_URL}/api/v1/users/${userId}/multipart`);
+    if (data.full_name) url.searchParams.append('full_name', data.full_name);
+    if (data.role) url.searchParams.append('role', data.role);
+    
+    // Add avatar file if provided
+    if (avatar) {
+      formData.append('avatar', avatar);
+    }
+
+    const response = await fetch(url.toString(), {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        // Don't set Content-Type for FormData
+      },
+      body: formData,
+    });
+    
+    const apiUser = await handleApiResponse<any>(response);
+    console.log('Updated user multipart response:', apiUser);
+    
+    return mapApiUserToUser(apiUser);
   },
 };
 

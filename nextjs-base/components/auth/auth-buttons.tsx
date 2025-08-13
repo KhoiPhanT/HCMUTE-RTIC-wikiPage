@@ -8,14 +8,14 @@ import { Avatar } from '../ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { LoginModal } from './login-modal';
 import { ForgotPasswordModal } from './forgot-password-modal';
-// Import ChangePasswordModal khi cần
-import { User, LogOut } from 'lucide-react';
+import { ChangePasswordModalSimple } from './change-password-modal-simple';
+import { User, LogOut, Settings } from 'lucide-react';
 
 export function AuthButtons() {
   const { isAuthenticated, user, logout, isLoading } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showForgotPasswordModal, setShowForgotPasswordModal] = useState(false);
-  // const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -56,7 +56,7 @@ export function AuthButtons() {
                   />
                 ) : (
                   <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
-                    {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                    {(user.fullName || user.full_name)?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                 )}
               </Avatar>
@@ -66,7 +66,7 @@ export function AuthButtons() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <div className="flex items-center justify-start gap-2 p-2">
               <div className="flex flex-col space-y-1 leading-none">
-                <p className="font-medium">{user.fullName}</p>
+                <p className="font-medium">{user.fullName || user.full_name}</p>
                 <p className="w-[200px] truncate text-sm text-muted-foreground">
                   {user.email}
                 </p>
@@ -78,12 +78,20 @@ export function AuthButtons() {
             
             <DropdownMenuSeparator />
             
-            <Link href="/profile" passHref>
-              <DropdownMenuItem className="cursor-pointer">
+            <DropdownMenuItem className="cursor-pointer" asChild>
+              <Link href="/profile">
                 <User className="mr-2 h-4 w-4" />
                 <span>Thông tin cá nhân</span>
-              </DropdownMenuItem>
-            </Link>
+              </Link>
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem 
+              className="cursor-pointer"
+              onClick={() => setShowChangePasswordModal(true)}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Đổi mật khẩu</span>
+            </DropdownMenuItem>
             
             <DropdownMenuSeparator />
             
@@ -97,7 +105,12 @@ export function AuthButtons() {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* ChangePasswordModal sẽ được thêm sau */}
+        <ChangePasswordModalSimple
+          isOpen={showChangePasswordModal}
+          onClose={() => setShowChangePasswordModal(false)}
+        />
+        
+
       </>
     );
   }
