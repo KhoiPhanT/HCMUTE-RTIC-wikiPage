@@ -1,4 +1,8 @@
-import React from 'react';
+"use client";
+import { getEvents, getEventTags } from '@/app/events/event';
+import React, { useEffect, useState } from 'react';
+
+
 
 interface PlaceholderPageProps {
   title: string;
@@ -14,6 +18,20 @@ interface PlaceholderPageProps {
   }>;
 }
 
+interface EventData {
+  id: number;
+  title: string;
+  slug: string;
+  content: string;
+  location: string;
+  start_time: string | null;
+  end_time?: string | null;
+  status?: string;
+  cover_image_url?: string;
+  facebook_event_url?: string | null;
+}
+
+
 export function PlaceholderPage({
   title,
   description,
@@ -23,6 +41,41 @@ export function PlaceholderPage({
   borderColor,
   features = []
 }: PlaceholderPageProps) {
+  
+  const [events, setEvents] = useState<EventData[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const eventsData = await getEvents();
+        //console.log(eventsData)
+
+        // Lấy tags cho từng event
+        const eventsWithTags = await Promise.all(
+          eventsData.map(async (event: any) => {
+            try {
+              const tags = await getEventTags(event.id);
+              //console.log(tags)
+              return { ...event, tags };
+            } catch {
+              return { ...event, tags: [] };
+            }
+          })
+        );
+        console.log(eventsWithTags);
+
+        setEvents(eventsWithTags);
+      } catch (err) {
+        console.error('Lỗi khi gọi API:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
+  const [showAll, setShowAll] = useState(false);
+  const displayedEvents = showAll ? events : events.slice(0, 3);
   return (
     <div className="container mx-auto py-16">
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
@@ -34,9 +87,42 @@ export function PlaceholderPage({
           <div className="max-w-2xl mx-auto">
             <div className={`bg-gradient-to-r ${gradientFrom} ${gradientTo} rounded-lg p-8 border ${borderColor}`}>
               <div className="text-6xl mb-4">{icon}</div>
-              <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
-                Hãy code tại đây
-              </h2>
+              {/* ✅ Dữ liệu API */}
+              {loading ? (
+                <p className="text-gray-600 dark:text-gray-400">⏳ Đang tải dữ liệu...</p>
+              ) : (
+                <div>
+                  <ul className="text-left">
+                    {displayedEvents.map((event) => (
+                      <li key={event.id} className="mb-4">
+                        <strong>{event.title}</strong> - {event.content}
+                        <br />
+                        <span className="text-sm text-gray-500">
+                          Ngày: {event.start_time ? new Date(event.start_time).toLocaleDateString() : "Không có ngày"}
+                        </span>
+                        <br />
+                        <span className="text-sm text-gray-500">
+                          Địa điểm: {event.location || "Chưa xác định"}
+                        </span>
+                        <br />
+                        <span className="text-sm text-gray-500">
+                          Trạng thái: {event.status || "Không rõ"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {!showAll && events.length > 3 && (
+                    <button
+                      onClick={() => setShowAll(true)}
+                      className="text-blue-500 underline mt-2"
+                    >
+                      Xem thêm
+                    </button>
+                  )}
+                </div>
+
+                
+              )}
               <p className="text-gray-600 dark:text-gray-400 text-lg">
                 {description}
               </p>
