@@ -42,7 +42,10 @@ export function PlaceholderPage({
           <div className="max-w-2xl mx-auto">
             <div className={`bg-gradient-to-r ${gradientFrom} ${gradientTo} rounded-lg p-8 border ${borderColor}`}>
               <div className="text-6xl mb-4">{icon}</div>
-              <h>Hãy code tại đây</h>
+              <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
+                Hãy code tại đây
+              </h2>
+
               <p className="text-gray-600 dark:text-gray-400 text-lg">
                 {description}
               </p>
