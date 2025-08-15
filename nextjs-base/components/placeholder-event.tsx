@@ -11,7 +11,7 @@ interface PlaceholderPageProps {
   gradientFrom: string;
   gradientTo: string;
   borderColor: string;
-  tagSlug?: string; // thêm prop này
+  tagSlug?: string; 
   features?: Array<{
     icon: string;
     title: string;
