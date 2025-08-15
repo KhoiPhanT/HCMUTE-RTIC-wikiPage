@@ -9,7 +9,7 @@ export const getEvents = async () => {
 };
 
 //get new event
-export const createEvent = async (eventData: any) => {
+export const createEvent = async (eventData: { key: string }) => {
   const res = await axios.post(`${API_BASE}/events`, eventData);
   return res.data;
 };
@@ -21,7 +21,7 @@ export const getEventById = async (id: number) => {
 };
 
 // patch 1 event
-export const updateEvent = async (id: number, updateData: any) => {
+export const updateEvent = async (id: number, updateData:  { key: string }) => {
   const res = await axios.patch(`${API_BASE}/events/${id}`, updateData);
   return res.data;
 };

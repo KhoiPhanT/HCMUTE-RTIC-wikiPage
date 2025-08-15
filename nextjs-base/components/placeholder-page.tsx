@@ -1,8 +1,4 @@
-"use client";
-
 import React from 'react';
-
-
 
 interface PlaceholderPageProps {
   title: string;
@@ -17,8 +13,6 @@ interface PlaceholderPageProps {
     description: string;
   }>;
 }
-
-
 
 export function PlaceholderPage({
   title,
