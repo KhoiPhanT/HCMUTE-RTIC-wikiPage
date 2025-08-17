@@ -76,4 +76,4 @@ export const removeEventTags = async (eventId: number, tagId: number) => {
     throw new Error(`HTTP error! status: ${res.status}`);
   }
   return res.status === 204 ? null : res.json();
-};
+}; 
