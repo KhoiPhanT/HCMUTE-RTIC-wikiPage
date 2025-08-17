@@ -1,5 +1,8 @@
+"use client";
+
 import React from 'react';
-import { PlaceholderPage } from '@/components/placeholder-page';
+
+import { PlaceholderEvent } from '@/components/placeholder-event';
 
 export default function EventsPage() {
   const features = [
@@ -20,8 +23,11 @@ export default function EventsPage() {
     }
   ];
 
+  
+
   return (
-    <PlaceholderPage
+    
+    <PlaceholderEvent
       title="Events"
       description="Trang Events đang được phát triển. Đây sẽ là nơi thông báo các sự kiện, workshop và hoạt động của RTIC."
       icon="🎉"

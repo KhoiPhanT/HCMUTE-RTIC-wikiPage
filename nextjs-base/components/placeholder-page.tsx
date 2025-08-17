@@ -23,6 +23,8 @@ export function PlaceholderPage({
   borderColor,
   features = []
 }: PlaceholderPageProps) {
+  
+  
   return (
     <div className="container mx-auto py-16">
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
@@ -37,6 +39,7 @@ export function PlaceholderPage({
               <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
                 Hãy code tại đây
               </h2>
+
               <p className="text-gray-600 dark:text-gray-400 text-lg">
                 {description}
               </p>
