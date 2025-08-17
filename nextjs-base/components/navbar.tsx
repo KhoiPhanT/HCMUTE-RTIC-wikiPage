@@ -60,7 +60,7 @@ export function Navbar() {
             <div className="flex ml-4 sm:ml-0 items-center gap-2">
               <AuthButtons />
               <Link
-                href="https://github.com/HCMUTE-PTIC"
+                href="https://github.com/HCMUTE-RTIC"
                 className={buttonVariants({
                   variant: "ghost",
                   size: "icon",

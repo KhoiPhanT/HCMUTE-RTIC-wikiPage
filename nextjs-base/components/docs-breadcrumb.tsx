@@ -21,7 +21,7 @@ export default function DocsBreadcrumb({ paths }: { paths: string[] }) {
               {breadcrumbMap["docs"] || "Docs"}
             </BreadcrumbLink>
           </BreadcrumbItem>
-          {paths.map((path, index) => (
+          {paths.map((path, index: number) => (
             <Fragment key={path}>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
