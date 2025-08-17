@@ -39,14 +39,14 @@ function FeaturedPostCard({
     <Link href={`/blog/${slug}`} className="block group">
       <article className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
         {/* Large Cover Image */}
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden bg-muted min-h-[200px] max-h-[280px] flex items-center justify-center">
           <Image
             src={cover}
             alt={title}
             width={400}
             height={240}
             quality={90}
-            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full max-h-[280px] object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           

@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDate } from "@/lib/utils";
 import Image from "next/image";
 import MarkdownRenderer from "@/components/markdown-renderer";
+import { RelatedPosts } from "@/components/related-posts";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -82,13 +83,13 @@ export default async function BlogPage(props: PageProps) {
       <article className="pb-8">
         {/* Cover image */}
         {frontmatter.cover && (
-          <div className="mb-8 rounded-lg overflow-hidden">
+          <div className="mb-8 rounded-lg overflow-hidden bg-muted min-h-[300px] max-h-[500px] flex items-center justify-center">
             <Image
               src={frontmatter.cover}
               alt={frontmatter.title}
               width={800}
               height={400}
-              className="w-full h-64 sm:h-80 object-cover"
+              className="w-full max-h-[500px] object-contain"
               priority
             />
           </div>
@@ -120,6 +121,13 @@ export default async function BlogPage(props: PageProps) {
           <MarkdownRenderer content={content} />
         </div>
       </article>
+
+      {/* Related Posts */}
+      <RelatedPosts 
+        currentSlug={slug}
+        currentTitle={frontmatter.title}
+        currentTags={frontmatter.tags}
+      />
 
       {/* Navigation */}
       <div className="mt-12 pt-8 border-t">

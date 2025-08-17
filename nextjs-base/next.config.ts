@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
       "picsum.photos",
       "img.freepik.com",
       "via.placeholder.com",
+      "media.wired.com",
+      "cdn.pixabay.com",
+      "images.pexels.com",
+      "upload.wikimedia.org",
+      "github.com",
+      "raw.githubusercontent.com",
+      "avatars.githubusercontent.com",
     ],
     remotePatterns: [
       {

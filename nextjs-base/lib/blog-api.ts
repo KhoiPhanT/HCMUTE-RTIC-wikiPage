@@ -227,7 +227,8 @@ export async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse 
           avatar: '', 
           handleUrl: '#' 
         }] : []),
-        cover: frontmatter.cover || frontmatter.thumbnailUrl || '/default-cover.jpg'
+        cover: frontmatter.cover || frontmatter.thumbnailUrl || '/default-cover.jpg',
+        tags: frontmatter.tags || []
       },
       content: responseBody.content || frontmatter.content || "Nội dung không có sẵn."
     };
