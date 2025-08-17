@@ -80,13 +80,12 @@ export function Navbar() {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
+    <Link href="/" className="flex items-center">
       <img
-      src="/only logo@4x.png"
-      alt="Logo"
-      className="w-8 h-8 object-contain"
+      src="/RTICwiki Logo (1).png"
+      alt="RTICwiki"
+      className="h-10 object-contain"
       />
-      <h2 className="text-md font-bold font-code">RTICwiki</h2>
     </Link>
   );
 }
