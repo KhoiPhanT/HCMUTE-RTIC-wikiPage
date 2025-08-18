@@ -1,6 +1,6 @@
 // breadcrumbMap.ts
 export const breadcrumbMap: Record<string, string> = {
-    "docs": "RTIC Docs",
+    "docs": "RTIC Wiki",
     "getting-started": "Về RTIC",
     "introduction": "Giới thiệu về RTIC",
     "installation": "Cách tham gia CLB",
@@ -9,7 +9,7 @@ export const breadcrumbMap: Record<string, string> = {
     "components": "Nhóm Nghiên cứu",
     "i18n": "Hoạt động & Sự kiện",
     "algolia-search": "Tìm kiếm Nghiên cứu",
-    "themes": "Tài nguyên & Tools",
+    "themes": "Tài nguyên",
     "customize": "Liên hệ & Hỗ trợ",
     "stepper": "AI Team",
     "tabs": "Web Development",

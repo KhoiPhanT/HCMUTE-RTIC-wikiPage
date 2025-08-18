@@ -39,7 +39,7 @@ export const ROUTES: EachRoute[] = [
       },
       { title: "Hoạt động & Sự kiện", href: "/i18n" },
       { title: "Tìm kiếm Nghiên cứu", href: "/algolia-search", tag: "New" },
-      { title: "Tài nguyên & Tools", href: "/themes" },
+      { title: "Tài nguyên", href: "/themes" },
       {
         title: "Liên hệ & Hỗ trợ",
         href: "/customize",
