@@ -175,63 +175,62 @@ function ProjectCard({ project }: { project: ProjectDetail }) {
               className="w-[120px] h-[80px] object-cover rounded-lg"
             />
           </div>
-        <div className="flex-1 flex flex-col p-6">
-          {/* Content */}
-          <div className="flex-1 min-w-0">
-            {/* Category and Reading Time */}
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">
-                  {Math.ceil(project.name.length / 200)} phút đọc
-                </span>
-              </div>
-              <button className="text-muted-foreground hover:text-foreground transition-colors">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-              </button>
-            </div>
-            <h3 className="text-lg font-bold text-foreground leading-tight mb-2 line-clamp-2 group-hover:text-primary transition-colors duration-200">
-              {project.name}
-            </h3>
-
-            
-          </div>
-
-          <p className="text-sm text-muted-foreground">Loại: {project.type}</p>
-          <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
-            {project.tags && project.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary"
-                  >
-                    {tag}
+          <div className="flex-1 flex flex-col p-6">
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              {/* Category and Reading Time */}
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    {Math.ceil(project.name.length / 200)} phút đọc
                   </span>
-                ))}
+                </div>
+                <button className="text-muted-foreground hover:text-foreground transition-colors">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </button>
               </div>
-            )}
+              <h3 className="text-lg font-bold text-foreground leading-tight mb-2 line-clamp-2 group-hover:text-primary transition-colors duration-200">
+                {project.name}
+              </h3>
 
-            <div className="flex items-center text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <span className="mr-1">Xem chi tiết</span>
-              <svg
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
+              
+            </div>
+
+            <p className="text-sm text-muted-foreground">Loại: {project.type}</p>
+            <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
+              {project.tags && project.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <span className="mr-1">Xem chi tiết</span>
+                <svg
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
-
-        </div>
         </div>
       </article>
     </Link>

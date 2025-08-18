@@ -12,7 +12,7 @@ export function FeaturedPosts({ posts }: FeaturedProject) {
   if (!posts || posts.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">Không có bài viết nổi bật</p>
+        <p className="text-muted-foreground">Không có dự án nổi bật</p>
       </div>
     );
   }
@@ -40,14 +40,14 @@ function FeaturedPostCard({
     <Link href={`/projects/${id}`} className="block">
       <article className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
         {/* Large Cover Image */}
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden bg-muted min-h-[200px] max-h-[280px] flex items-center justify-center">
           <Image
             src={thumbnail_url}
             alt={name}
             width={400}
             height={240}
             quality={90}
-            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+            className="w-full max-h-[280px] object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           
@@ -77,17 +77,17 @@ function FeaturedPostCard({
 
           {/* Description */}
           <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
-            {stripMarkdown(name)}
+            {stripMarkdown(type)}
           </p>
 
           {/* Author & Date */}
           <div className="flex items-center gap-3 pt-4 border-t border-border mt-auto">
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-medium text-foreground truncate">
-                {name || 'Tác giả'}
+                {status}
               </span>
             </div>
-          </div>
+          </div>     
         </div>
       </article>
     </Link>

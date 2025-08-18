@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { formatDate } from "@/lib/utils";
+import { RelatedPosts } from "@/components/related-project";
 
 type PageProps = {
   params: { id: string };   // không phải Promise
@@ -58,13 +59,13 @@ export default async function ProjectPage({ params }: PageProps) {
       <article className="pb-8">
         {/* Thumbnail */}
         {project.thumbnail_url && (
-          <div className="mb-8 rounded-lg overflow-hidden">
+           <div className="mb-8 rounded-lg overflow-hidden bg-muted min-h-[300px] max-h-[500px] flex items-center justify-center">
             <Image
               src={project.thumbnail_url || "/default-project.jpg"}
               alt={project.name}
               width={800}
               height={400}
-              className="w-full h-64 sm:h-80 object-cover"
+              className="w-full max-h-[500px] object-contain"
               priority
             />
           </div>
@@ -103,6 +104,12 @@ export default async function ProjectPage({ params }: PageProps) {
           </div>
         )}
       </article>
+            {/* Related Project */}
+      <RelatedPosts 
+        currentId={id}
+        currentTitle={project.name}
+        currentTags={project.tags}
+      />
 
       {/* Navigation */}
       <div className="mt-12 pt-8 border-t">
