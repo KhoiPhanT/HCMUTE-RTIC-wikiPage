@@ -1,0 +1,95 @@
+import { ProjectSummary } from "@/lib/project-api";
+import { formatDate2, stripMarkdown } from "@/lib/utils";
+import Image from "next/image";
+import Link from "next/link";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+interface FeaturedProject {
+  posts: (ProjectSummary & { id: number })[];
+}
+
+export function FeaturedPosts({ posts }: FeaturedProject) {
+  if (!posts || posts.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">Không có bài viết nổi bật</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 mb-8">
+      {posts.slice(0, 3).map((post) => (
+        <FeaturedPostCard key={post.id} {...post} />
+      ))}
+    </div>
+  );
+}
+
+function FeaturedPostCard({
+  id,
+  name,
+  type,
+  thumbnail_url,
+  status,
+  is_public,
+  is_featured,
+  tags,
+}: ProjectSummary & { id: number }) {
+  return (
+    <Link href={`/projects/${id}`} className="block">
+      <article className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
+        {/* Large Cover Image */}
+        <div className="relative overflow-hidden">
+          <Image
+            src={thumbnail_url}
+            alt={name}
+            width={400}
+            height={240}
+            quality={90}
+            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          
+          {/* Tags Overlay */}
+          {tags && tags.length > 0 && (
+            <div className="absolute top-4 left-4">
+              <span className="px-3 py-1 text-xs font-medium bg-primary text-primary-foreground rounded-full shadow-sm">
+                {tags[0]}
+              </span>
+            </div>
+          )}
+
+          {/* Featured Badge */}
+          <div className="absolute top-4 right-4">
+            <span className="px-2 py-1 text-xs font-medium bg-red-500 text-white rounded-full shadow-sm">
+              Nổi bật
+            </span>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 flex flex-col p-6">
+          {/* Title */}
+          <h3 className="text-xl font-bold text-foreground leading-tight mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-200">
+            {name}
+          </h3>
+
+          {/* Description */}
+          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
+            {stripMarkdown(name)}
+          </p>
+
+          {/* Author & Date */}
+          <div className="flex items-center gap-3 pt-4 border-t border-border mt-auto">
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-medium text-foreground truncate">
+                {name || 'Tác giả'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </Link>
+  );
+}

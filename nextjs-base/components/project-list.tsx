@@ -1,5 +1,5 @@
 "use client";
-
+import { formatDate } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -84,19 +84,51 @@ export function ProjectList({ initialData }: ProjectListProps) {
         </div>
       )}
 
-      <div className="grid md:grid-cols-3 sm:grid-cols-2 grid-cols-1 sm:gap-6 gap-4 mb-8 auto-rows-fr">
+      <div className="space-y-0 mb-8">
         {loading
           ? Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-card border border-border rounded-xl overflow-hidden shadow-sm animate-pulse h-full flex flex-col">
-                <div className="h-48 bg-muted"></div>
-                <div className="flex-1 flex flex-col p-6">
-                  <div className="h-6 bg-muted rounded mb-3"></div>
-                  <div className="h-4 bg-muted rounded w-3/4 mb-4"></div>
-                  <div className="space-y-2 mb-4 flex-1">
-                    <div className="h-3 bg-muted rounded"></div>
-                    <div className="h-3 bg-muted rounded"></div>
-                    <div className="h-3 bg-muted rounded w-2/3"></div>
+            <div key={i} className="border-b border-border py-6 animate-pulse">
+              <div className="flex gap-4">
+                {/* Image skeleton */}
+                <div className="flex-shrink-0">
+                  <div className="w-[120px] h-[80px] bg-muted rounded-lg"></div>
                   </div>
+                                  {/* Content skeleton */}
+                <div className="flex-1 space-y-3">
+                  {/* Category and reading time skeleton */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-16 h-5 bg-muted rounded-full"></div>
+                      <div className="w-20 h-4 bg-muted rounded"></div>
+                    </div>
+                    <div className="w-4 h-4 bg-muted rounded"></div>
+                  </div>
+                  
+                  {/* Title skeleton */}
+                  <div className="space-y-2">
+                    <div className="h-5 bg-muted rounded w-3/4"></div>
+                    <div className="h-5 bg-muted rounded w-1/2"></div>
+                  </div>
+                  
+                  {/* Description skeleton */}
+                  <div className="space-y-2">
+                    <div className="h-4 bg-muted rounded"></div>
+                    <div className="h-4 bg-muted rounded w-2/3"></div>
+                  </div>
+                  
+                  {/* Author and engagement skeleton */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-muted rounded-full"></div>
+                      <div className="w-20 h-4 bg-muted rounded"></div>
+                      <div className="w-16 h-3 bg-muted rounded"></div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="w-8 h-4 bg-muted rounded"></div>
+                      <div className="w-8 h-4 bg-muted rounded"></div>
+                    </div>
+                  </div>
+                </div>
                 </div>
               </div>
             ))
@@ -129,24 +161,45 @@ export function ProjectList({ initialData }: ProjectListProps) {
 
 function ProjectCard({ project }: { project: ProjectDetail }) {
   return (
-    <Link href={`/projects/${project.id}`} className="block h-full">
-      <article className="group bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
-        <div className="relative overflow-hidden">
-          <Image
-            src={project.thumbnail_url || "/placeholder.png"}
-            alt={project.name}
-            width={400}
-            height={200}
-            quality={90}
-            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        </div>
+    <Link href={`/projects/${project.id}`} className="block">
+      <article className="group border-b border-border py-6 hover:bg-muted/30 transition-colors duration-200 cursor-pointer">
+        <div className="flex gap-4">
+          {/* Thumbnail Image */}
+          <div className="flex-shrink-0">
+            <Image
+              src={project.thumbnail_url || "/placeholder.png"}
+              alt={project.name }
+              width={120}
+              height={80}
+              quality={90}
+              className="w-[120px] h-[80px] object-cover rounded-lg"
+            />
+          </div>
         <div className="flex-1 flex flex-col p-6">
-          <div className="flex items-center gap-2 mb-3">
-            <h3 className="text-lg font-bold text-foreground leading-tight line-clamp-2 group-hover:text-primary transition-colors duration-200">
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            {/* Category and Reading Time */}
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {Math.ceil(project.name.length / 200)} phút đọc
+                </span>
+              </div>
+              <button className="text-muted-foreground hover:text-foreground transition-colors">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </button>
+            </div>
+            <h3 className="text-lg font-bold text-foreground leading-tight mb-2 line-clamp-2 group-hover:text-primary transition-colors duration-200">
               {project.name}
             </h3>
+
+            
+          </div>
+
+          <p className="text-sm text-muted-foreground">Loại: {project.type}</p>
+          <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
             {project.tags && project.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
@@ -159,22 +212,6 @@ function ProjectCard({ project }: { project: ProjectDetail }) {
                 ))}
               </div>
             )}
-          </div>
-
-          <p className="text-sm text-muted-foreground">Loại: {project.type}</p>
-
-          {project.full_description && (
-            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
-              {project.full_description}
-            </p>
-          )}
-
-          <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
-            <div className="flex flex-col">
-              <span className="text-sm font-medium text-foreground">
-                {project.name}
-              </span>
-            </div>
 
             <div className="flex items-center text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
               <span className="mr-1">Xem chi tiết</span>
@@ -193,6 +230,8 @@ function ProjectCard({ project }: { project: ProjectDetail }) {
               </svg>
             </div>
           </div>
+
+        </div>
         </div>
       </article>
     </Link>

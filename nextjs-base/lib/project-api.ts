@@ -94,7 +94,7 @@ export async function fetchProjectsWithPagination(
               : p.thumbnail_url,
           is_public: p.is_public,
           is_featured: p.is_featured,
-          tags, // ✅ gắn tags
+          tags,
         };
       })
     );
@@ -152,7 +152,7 @@ export async function fetchProjectDetail(
       start_date: data.start_date,
       end_date: data.end_date,
       created_at: data.created_at,
-      tags, // ✅ gắn tags
+      tags,
     };
   } catch (error) {
     console.error("❌ Error fetching project detail:", error);
