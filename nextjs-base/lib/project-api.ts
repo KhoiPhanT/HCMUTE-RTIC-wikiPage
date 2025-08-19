@@ -12,7 +12,7 @@ export type ProjectSummary = {
   thumbnail_url: string;
   is_public: boolean;
   is_featured: boolean;
-  tags?: string[]; // ✅ thêm tags vào
+  tags?: string[]; 
 };
 
 export type ProjectDetail = {
@@ -25,7 +25,7 @@ export type ProjectDetail = {
   start_date?: string | null;
   end_date?: string | null;
   created_at?: string;
-  tags?: string[]; // ✅ thêm tags vào
+  tags?: string[];
 };
 
 export type PaginationInfo = {

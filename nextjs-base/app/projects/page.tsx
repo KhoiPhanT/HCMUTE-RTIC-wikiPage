@@ -14,10 +14,11 @@ export default async function ProjectIndexPage() {
   
   try {
     const allPosts = await fetchProjectsWithPagination(1, 10);
-    // Lấy 3 bài viết đầu tiên làm featured posts
+    // Lấy 3 bài viết nổi bật đầu tiên làm featured posts
+    const featuredProjects = allPosts.projects.filter((p) => Boolean(p.is_featured));
     featuredData = {
       ...allPosts,
-      projects: allPosts.projects.slice(0, 3)
+      projects: featuredProjects.slice(0, 3)
     };
     
     // Dùng cùng data cho recent posts (sẽ có pagination)
@@ -47,10 +48,10 @@ export default async function ProjectIndexPage() {
       <section>
         <div className="mb-6 flex flex-col gap-2">
           <h1 className="sm:text-3xl text-2xl font-extrabold">
-            Bài viết nổi bật
+            Dự án nổi bật
           </h1>
           <p className="text-muted-foreground sm:text-[16.5px] text-[14.5px]">
-            Những bài viết được quan tâm nhất trên RTICWIKI.
+            Những dự án được quan tâm nhất trên RTICWIKI.
           </p>
         </div>
         
@@ -63,10 +64,10 @@ export default async function ProjectIndexPage() {
       <section>
         <div className="mb-6 flex flex-col gap-2">
           <h2 className="sm:text-2xl text-xl font-bold">
-            Bài viết mới nhất
+            Dự án mới nhất
           </h2>
           <p className="text-muted-foreground sm:text-[16.5px] text-[14.5px]">
-            Tất cả bài viết và tin tức mới nhất từ đội ngũ của chúng tôi.
+            Tất cả dự án và tin tức mới nhất từ đội ngũ của chúng tôi.
           </p>
         </div>
         

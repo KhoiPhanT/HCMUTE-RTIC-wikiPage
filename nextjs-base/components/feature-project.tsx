@@ -19,7 +19,10 @@ export function FeaturedPosts({ posts }: FeaturedProject) {
 
   return (
     <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 mb-8">
-      {posts.slice(0, 3).map((post) => (
+      {posts
+      .filter((post) => Boolean(post.is_featured))
+      .slice(0, 3)
+      .map((post) => (
         <FeaturedPostCard key={post.id} {...post} />
       ))}
     </div>
@@ -38,7 +41,13 @@ function FeaturedPostCard({
 }: ProjectSummary & { id: number }) {
   return (
     <Link href={`/projects/${id}`} className="block">
-      <article className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer h-full flex flex-col">
+      <article 
+        className="
+          group bg-card h-full rounded-xl border border-border overflow-hidden 
+          shadow-md transition-all duration-300 
+          hover:shadow-xl hover:-translate-y-2
+        "
+      >
         {/* Large Cover Image */}
         <div className="relative overflow-hidden bg-muted min-h-[200px] max-h-[280px] flex items-center justify-center">
           <Image
@@ -47,7 +56,7 @@ function FeaturedPostCard({
             width={400}
             height={240}
             quality={90}
-            className="w-full max-h-[280px] object-contain transition-transform duration-300 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           
@@ -70,24 +79,35 @@ function FeaturedPostCard({
 
         {/* Content */}
         <div className="flex-1 flex flex-col p-6">
-          {/* Title */}
           <h3 className="text-xl font-bold text-foreground leading-tight mb-3 line-clamp-2 group-hover:text-primary transition-colors duration-200">
             {name}
           </h3>
-
-          {/* Description */}
           <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-4 flex-1">
             {stripMarkdown(type)}
           </p>
-
-          {/* Author & Date */}
-          <div className="flex items-center gap-3 pt-4 border-t border-border mt-auto">
+          <div className="flex items-center justify-between gap-3 pt-4 border-t border-border mt-auto">
             <div className="flex flex-col min-w-0">
               <span className="text-sm font-medium text-foreground truncate">
                 {status}
               </span>
             </div>
-          </div>     
+            <div className="flex items-center text-primary text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              <span className="mr-1">Xem chi tiết</span>
+              <svg
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </div>
+          </div>
         </div>
       </article>
     </Link>
