@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
         pathname: "/api/v1/files/statics/**",
       },
     ],
+    
   },
   // if used turbopack
   // transpilePackages: ["next-mdx-remote"],

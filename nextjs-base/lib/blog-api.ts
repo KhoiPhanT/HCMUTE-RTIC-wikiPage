@@ -2,8 +2,7 @@
 const API_BASE = process.env.NEXT_PUBLIC_BLOG_API_BASE_URL || "https://api.hcmutertic.com/api/v1/blog-posts";
 
 
-
-// Types from markdown.ts
+// --- Định nghĩa các kiểu dữ liệu (Types) ---
 export type Author = {
   avatar?: string;
   handle: string;
@@ -11,28 +10,34 @@ export type Author = {
   handleUrl: string;
 };
 
+// Kiểu dữ liệu cho một tag đơn lẻ
+type Tag = {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export type BlogMdxFrontmatter = {
+  id: number; // Thêm ID để có thể fetch tags
+  slug: string;
   title: string;
-  description: string;
+  description: string; 
   date: string;
   authors: Author[];
   cover: string;
   tags?: string[];
 };
 
-export type BlogWithSlug = BlogMdxFrontmatter & { slug: string };
+export type BlogWithSlug = BlogMdxFrontmatter;
 
-export type BlogDetailResponse = {
-  frontmatter: BlogMdxFrontmatter;
-  content: any; // ReactNode content from API
-};
-
+// SỬA LỖI: Đơn giản hóa PaginationInfo để khớp với dữ liệu API
 export type PaginationInfo = {
   totalItems: number;
   totalPages: number;
   currentPage: number;
   nextPage: number | null;
   prevPage: number | null;
+
 };
 
 export type BlogsResponse = {
@@ -40,15 +45,12 @@ export type BlogsResponse = {
   pagination: PaginationInfo;
 };
 
-// API Response wrapper type
-type ApiResponse<T> = {
-  status: number;
-  Body: T;
-};
+// interface ApiDataResponse {
+//   data: any[];
+//   pagination: PaginationInfo;
+// }
 
-// API Functions
 
-// 1. Lấy danh sách blog - GET /api/blog-posts với pagination
 export async function fetchBlogs(
   page: number = 0, 
   size: number = 10, 
@@ -64,133 +66,119 @@ export async function fetchBlogs(
   }
 }
 
-// 1a. Lấy danh sách blog với thông tin pagination
+type ApiResponse<T> = {
+  status: number;
+  Body: T;
+};
+
+export type BlogDetailResponse = {
+  id: number;
+  frontmatter: BlogMdxFrontmatter;
+  content: any; // ReactNode content from API
+};
+
+
+// --- HÀM MỚI: Lấy tags cho một bài viết cụ thể ---
+async function fetchTagsForBlog(blogId: number): Promise<string[]> {
+    try {
+        // API này dùng endpoint /blogs/{id}/tags
+        const url = `https://api.hcmutertic.com/api/v1/blogs/{id}/tags?id=${blogId}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+            console.error(`Không thể lấy tags cho blog ID ${blogId}, status: ${res.status}`);
+            return [];
+        }
+        const data = await res.json();
+        console.log("datatag", data);
+        return data.name || [];
+
+    } catch (error) {
+        console.error(`Lỗi khi lấy tags cho blog ID ${blogId}:`, error);
+        return [];
+    }
+}
+
+
+/**
+ * Hàm chính để lấy danh sách bài viết và gộp dữ liệu tags.
+ */
 export async function fetchBlogsWithPagination(
-  page: number = 1, 
-  size: number = 10, 
-  search?: string, 
+  page: number = 1,
+  size: number = 10,
+  search?: string,
   tag?: string
 ): Promise<BlogsResponse> {
   try {
-    // Tạo URL với query parameters theo API doc
+    
+
     const params = new URLSearchParams();
-    
-    // Basic pagination parameters - Convert UI 1-based to API 0-based
-    params.append('page', (page - 1).toString()); // Convert UI page 1 to API page 0
-    params.append('size', size.toString());
-    
-    // Optional search parameters
+    params.append("page", (page - 1).toString());
+    params.append("size", size.toString());
     if (search) params.append('search', search);
     if (tag) params.append('tag', tag);
 
-    const url = `${API_BASE}?${params.toString()}`;
-
-    const res = await fetch(url, {
+    const res = await fetch(`${API_BASE}?${params.toString()}`, {
       method: "GET",
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         "Content-Type": "application/json",
       },
       cache: "no-store",
-      mode: "cors"
     });
-    
 
+    if (!res.ok) throw new Error(`Failed to fetch projects: ${res.status}`);
 
-    if (!res.ok) throw new Error(`Failed to fetch blogs: ${res.status} ${res.statusText}`);
-    
     const data = await res.json();
-    
-    // API trả về format { data: [...], pagination: {...} } theo API doc
-    const blogsData = data.data || [];
-    const paginationData = data.pagination || {};
-    
-    // Transform blogs data theo API doc format
-    const blogs = blogsData.map((blog: any) => ({
+    console.log("data", data);
+
+ 
+    const blogs: BlogMdxFrontmatter[] = await Promise.all(
+      (data.data || []).map(async (blog: any) => {
+        const tags = await fetchTagsForBlog(blog.id);
+        return {
+      id: blog.id,
       slug: blog.slug || blog.id?.toString() || blog.title?.toLowerCase().replace(/\s+/g, '-'),
       title: blog.title || 'Untitled',
       description: blog.shortContent || blog.content?.substring(0, 200) || 'No description available', // Dùng shortContent trước
       date: blog.publishedAt || new Date().toISOString(),
       authors: [{
-        avatar: '', 
-        handle: blog.authorName?.toLowerCase()?.replace(/\s+/g, '') || 'admin', 
-        username: blog.authorName || 'Admin', 
-        handleUrl: '#' 
+        avatar: '',
+        handle: blog.authorName?.toLowerCase()?.replace(/\s+/g, '') || 'admin',
+        username: blog.authorName || 'Admin',
+        handleUrl: '#'
       }],
       cover: blog.thumbnailUrl || '/default-cover.jpg',
-      tags: blog.tags || []
-    }));
+      tags
+        };
+      })
+    );
 
-    // Transform pagination data - API trả về 1-based trong response, convert để UI hiển thị đúng
     const pagination: PaginationInfo = {
-      totalItems: paginationData.totalItems || 0,
-      totalPages: paginationData.totalPages || 0,
-      currentPage: paginationData.currentPage || 1, // API returns 1-based, keep for UI display
-      nextPage: paginationData.nextPage, // Keep as is
-      prevPage: paginationData.prevPage  // Keep as is
+      totalItems: data.pagination?.totalItems || blogs.length,
+      totalPages: data.pagination?.totalPages || 1,
+      currentPage: data.pagination?.currentPage || 1,
+      nextPage: data.pagination?.nextPage ?? null,
+      prevPage: data.pagination?.prevPage ?? null,
     };
-
+    
+    console.log("pagination", pagination);
     return { blogs, pagination };
   } catch (error) {
-    console.error("❌ Error fetching blogs with pagination:", error);
-
-    
-    // Fallback to mock data for development
-    return { 
-      blogs: [
-        {
-          slug: "sample-blog-1",
-          title: "Sample Blog Post 1",
-          description: "This is a sample blog post description to demonstrate the layout while the API is being set up. Lorem ipsum dolor sit amet, consectetur adipiscing elit...",
-          date: new Date().toISOString(),
-          authors: [{ 
-            avatar: '', 
-            handle: 'demo', 
-            username: 'Demo Author', 
-            handleUrl: '#' 
-          }],
-          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+1",
-          tags: ["demo", "sample", "test"]
-        },
-        {
-          slug: "sample-blog-2", 
-          title: "Sample Blog Post 2",
-          description: "Another sample blog post to show the grid layout and styling. This helps visualize how the actual blog posts will appear once connected to the real API...",
-          date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
-          authors: [{ 
-            avatar: '', 
-            handle: 'demo', 
-            username: 'Demo Author', 
-            handleUrl: '#' 
-          }],
-          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+2",
-          tags: ["tutorial", "guide"]
-        },
-        {
-          slug: "sample-blog-3",
-          title: "Sample Blog Post 3", 
-          description: "A third sample blog post to demonstrate pagination and multiple posts. The blog system is ready and waiting for real API data...",
-          date: new Date(Date.now() - 172800000).toISOString(), // 2 days ago
-          authors: [{ 
-            avatar: '', 
-            handle: 'demo', 
-            username: 'Demo Author', 
-            handleUrl: '#' 
-          }],
-          cover: "https://via.placeholder.com/400x200?text=Sample+Blog+3",
-          tags: ["development", "frontend"]
-        }
-      ], 
-      pagination: { 
-        totalItems: 3, 
-        totalPages: 1, 
-        currentPage: 1, 
-        nextPage: null, 
-        prevPage: null 
-      } 
+    console.error("❌ Error fetching projects:", error);
+    return {
+      blogs: [],
+      pagination: {
+        totalItems: 0,
+        totalPages: 0,
+        currentPage: 1,
+        nextPage: null,
+        prevPage: null,
+      },
     };
   }
 }
+
+// HÀM 3: Lấy danh sách bài viết (có thể lọc theo tag)
 
 // 2. Lấy chi tiết nội dung blog - GET /api/blogs/:slug
 export async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse | null> {
@@ -217,6 +205,7 @@ export async function fetchBlogDetail(slug: string): Promise<BlogDetailResponse 
     const frontmatter = responseBody.frontmatterResponse || responseBody;
     
     const result = {
+      id: responseBody.id,
       frontmatter: {
         title: frontmatter.title || 'Untitled',
         description: frontmatter.description || frontmatter.shortContent || '',

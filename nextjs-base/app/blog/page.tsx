@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "RTICWiki - Blog",
 };
 
+
 export default async function BlogIndexPage() {
   let featuredData;
   let recentData;
@@ -15,6 +16,7 @@ export default async function BlogIndexPage() {
   try {
     // Lấy tất cả bài viết
     const allPosts = await fetchBlogsWithPagination(1, 10);
+    console.log("allPosts", allPosts);
     
     // Lấy 3 bài viết đầu tiên làm featured posts
     featuredData = {
@@ -40,7 +42,8 @@ export default async function BlogIndexPage() {
     featuredData = fallbackData;
     recentData = fallbackData;
   }
-  
+
+
   return (
     <div className="flex flex-col gap-8 sm:min-h-[91vh] min-h-[88vh] pt-2">
       {/* Featured Posts Section */}
