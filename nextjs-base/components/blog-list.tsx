@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState} from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Author,
-  BlogMdxFrontmatter,
   BlogsResponse,
   fetchBlogsWithPagination,
+  BlogWithSlug,
 } from "@/lib/blog-api";
 import { formatDate2, stringToDate, stripMarkdown } from "@/lib/utils";
 import Image from "next/image";
@@ -28,7 +28,6 @@ export function BlogList({ initialData }: BlogListProps) {
   const [currentTag, setCurrentTag] = useState("");
 
 
-
   const handlePageChange = async (page: number) => {
     // Không fetch nếu đang loading
     if (loading) {
@@ -47,6 +46,8 @@ export function BlogList({ initialData }: BlogListProps) {
     
     try {
       const newData = await fetchBlogsWithPagination(validPage, 10, currentSearch, currentTag);
+      console.log("newData", newData);
+      // const BlogTag = await fetchTagsForBlog(newData.id);
       setBlogsData(newData);
     } catch (error) {
       console.error("Lỗi khi tải trang:", error);
@@ -71,9 +72,10 @@ export function BlogList({ initialData }: BlogListProps) {
       setLoading(false);
     }
   };
-
+  
   // API đã sắp xếp theo ngày xuất bản
   const sortedBlogs = blogsData.blogs;
+  console.log("sortedBlogs",sortedBlogs);
 
   return (
     <>
@@ -150,7 +152,7 @@ export function BlogList({ initialData }: BlogListProps) {
           </div>
         ) : sortedBlogs.length > 0 ? (
           sortedBlogs.map((blog) => (
-            <BlogCard {...blog} slug={blog.slug} key={blog.slug} />
+            <BlogCard {...blog} key={blog.slug} />
           ))
         ) : (
           <div className="col-span-full text-center py-12">
@@ -181,15 +183,8 @@ export function BlogList({ initialData }: BlogListProps) {
   );
 }
 
-function BlogCard({
-  date,
-  title,
-  description,
-  slug,
-  cover,
-  authors,
-  tags,
-}: BlogMdxFrontmatter & { slug: string }) {
+function BlogCard(props: BlogWithSlug) {
+  const {  date, title, description, slug, cover, authors, tags } = props;
   return (
     <Link href={`/blog/${slug}`} className="block">
       <article className="group border-b border-border py-6 hover:bg-muted/30 transition-colors duration-200 cursor-pointer">
@@ -211,11 +206,14 @@ function BlogCard({
             {/* Category and Reading Time */}
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                {tags && tags.length > 0 && (
-                  <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
-                    {tags[0]}
+              {tags?.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary"
+                  >
+                    {tag}
                   </span>
-                )}
+                ))}
                 <span className="text-xs text-muted-foreground">
                   {Math.ceil(description.length / 200)} phút đọc
                 </span>

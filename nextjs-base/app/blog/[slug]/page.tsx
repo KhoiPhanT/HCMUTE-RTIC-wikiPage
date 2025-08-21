@@ -4,7 +4,7 @@ import {
   Author,
   fetchBlogDetail,
   fetchBlogFrontmatter,
-  fetchBlogSlugs,
+  fetchBlogSlugs
 } from "@/lib/blog-api";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
@@ -66,6 +66,7 @@ export default async function BlogPage(props: PageProps) {
 
   const { frontmatter, content } = blogDetail;
 
+  
   return (
     <div className="lg:w-[70%] sm:w-[95%] md:w-[85%] mx-auto">
       {/* Back button */}
