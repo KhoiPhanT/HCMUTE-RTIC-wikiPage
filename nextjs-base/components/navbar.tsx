@@ -84,7 +84,7 @@ export function Logo() {
       <img
       src="/RTICwiki Logo (1).png"
       alt="RTICwiki"
-      className="h-10 object-contain"
+      className="h-12 "
       />
     </Link>
   );
