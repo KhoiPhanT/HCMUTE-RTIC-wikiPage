@@ -4,7 +4,7 @@ import {
   Author,
   fetchBlogDetail,
   fetchBlogFrontmatter,
-  fetchBlogSlugs
+  fetchBlogSlugs,
 } from "@/lib/blog-api";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +13,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDate } from "@/lib/utils";
 import Image from "next/image";
 import MarkdownRenderer from "@/components/markdown-renderer";
-import { RelatedPosts } from "@/components/related-posts";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -66,7 +65,6 @@ export default async function BlogPage(props: PageProps) {
 
   const { frontmatter, content } = blogDetail;
 
-  
   return (
     <div className="lg:w-[70%] sm:w-[95%] md:w-[85%] mx-auto">
       {/* Back button */}
@@ -84,13 +82,13 @@ export default async function BlogPage(props: PageProps) {
       <article className="pb-8">
         {/* Cover image */}
         {frontmatter.cover && (
-          <div className="mb-8 rounded-lg overflow-hidden bg-muted min-h-[300px] max-h-[500px] flex items-center justify-center">
+          <div className="mb-8 rounded-lg overflow-hidden">
             <Image
               src={frontmatter.cover}
               alt={frontmatter.title}
               width={800}
               height={400}
-              className="w-full max-h-[500px] object-contain"
+              className="w-full h-64 sm:h-80 object-cover"
               priority
             />
           </div>
@@ -122,13 +120,6 @@ export default async function BlogPage(props: PageProps) {
           <MarkdownRenderer content={content} />
         </div>
       </article>
-
-      {/* Related Posts */}
-      <RelatedPosts 
-        currentSlug={slug}
-        currentTitle={frontmatter.title}
-        currentTags={frontmatter.tags}
-      />
 
       {/* Navigation */}
       <div className="mt-12 pt-8 border-t">

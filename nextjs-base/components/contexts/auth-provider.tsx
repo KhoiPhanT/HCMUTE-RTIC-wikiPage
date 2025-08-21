@@ -1,288 +1,98 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, useEffect, ReactNode } from 'react';
-import { 
-  AuthState, 
-  AuthContextType, 
-  User, 
-  LoginRequest, 
-  ChangePasswordRequest,
-  ResetPasswordRequest,
-  UpdateProfileRequest
-} from '../../types/auth';
-import { authApi, tokenStorage } from '../../lib/auth-api';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-// Auth Actions
-type AuthAction =
-  | { type: 'LOGIN_START' }
-  | { type: 'LOGIN_SUCCESS'; payload: { user: User; accessToken: string; refreshToken: string } }
-  | { type: 'LOGIN_FAILURE' }
-  | { type: 'LOGOUT' }
-  | { type: 'REFRESH_SUCCESS'; payload: { accessToken: string; refreshToken: string } }
-  | { type: 'SET_USER'; payload: User }
-  | { type: 'SET_LOADING'; payload: boolean };
-
-// Initial state
-const initialState: AuthState = {
-  isAuthenticated: false,
-  user: null,
-  accessToken: null,
-  refreshToken: null,
-  isLoading: true,
-};
-
-// Auth reducer
-function authReducer(state: AuthState, action: AuthAction): AuthState {
-  switch (action.type) {
-    case 'LOGIN_START':
-      return {
-        ...state,
-        isLoading: true,
-      };
-    case 'LOGIN_SUCCESS':
-      return {
-        ...state,
-        isAuthenticated: true,
-        user: action.payload.user,
-        accessToken: action.payload.accessToken,
-        refreshToken: action.payload.refreshToken,
-        isLoading: false,
-      };
-    case 'LOGIN_FAILURE':
-      return {
-        ...state,
-        isAuthenticated: false,
-        user: null,
-        accessToken: null,
-        refreshToken: null,
-        isLoading: false,
-      };
-    case 'LOGOUT':
-      return {
-        ...initialState,
-        isLoading: false,
-      };
-    case 'REFRESH_SUCCESS':
-      return {
-        ...state,
-        accessToken: action.payload.accessToken,
-        refreshToken: action.payload.refreshToken,
-      };
-    case 'SET_USER':
-      return {
-        ...state,
-        user: action.payload,
-      };
-    case 'SET_LOADING':
-      return {
-        ...state,
-        isLoading: action.payload,
-      };
-    default:
-      return state;
-  }
+// Định nghĩa kiểu dữ liệu cho User
+interface User {
+  id: number;
+  email: string;
+  fullName?: string;
+  full_name?: string;
+  role: string;
+  avatarUrl?: string;
+  // Thêm các trường khác nếu có
 }
 
-// Create context
+// Định nghĩa kiểu dữ liệu cho Context
+interface AuthContextType {
+  isAuthenticated: boolean;
+  user: User | null;
+  logout: () => void;
+  isLoading: boolean;
+}
+
+// Hàm lấy token từ localStorage
+function getAccessToken() {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('accessToken');
+  }
+  return null;
+}
+
 const AuthContext = createContext<AuthContextType | null>(null);
 
-// Auth Provider component
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(authReducer, initialState);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Check if user is authenticated on app start
   useEffect(() => {
     const initializeAuth = async () => {
-      const accessToken = tokenStorage.getAccessToken();
-      const refreshToken = tokenStorage.getRefreshToken();
-
-      if (accessToken && refreshToken) {
+      const token = getAccessToken();
+      if (token) {
         try {
-          // Try to get user info with current token
-          const user = await authApi.getCurrentUser(accessToken);
-          console.log('AuthProvider: User data from API:', user);
-          dispatch({
-            type: 'LOGIN_SUCCESS',
-            payload: { user, accessToken, refreshToken },
+          // Bước 1: Dùng token gọi API /me để lấy thông tin user
+          const userProfileResponse = await fetch('https://api.hcmutertic.com/api/v1/users/me', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
           });
-        } catch (error) {
-          // If token is invalid, try to refresh
-          try {
-            const response = await authApi.refreshToken({ refresh_token: refreshToken });
-            tokenStorage.setTokens(response.access_token, response.refresh_token);
-            
-            const user = await authApi.getCurrentUser(response.access_token);
-            console.log('AuthProvider: User data from refresh:', user);
-            dispatch({
-              type: 'LOGIN_SUCCESS',
-              payload: {
-                user,
-                accessToken: response.access_token,
-                refreshToken: response.refresh_token,
-              },
-            });
-          } catch (refreshError) {
-            // Refresh failed, logout
-            tokenStorage.removeTokens();
-            dispatch({ type: 'LOGOUT' });
+
+          if (!userProfileResponse.ok) {
+            throw new Error('Phiên đăng nhập hết hạn hoặc token không hợp lệ.');
           }
+
+          const userData: User = await userProfileResponse.json();
+          
+          // Bước 2: Cập nhật state và lưu user vào localStorage
+          setUser(userData);
+          localStorage.setItem('user', JSON.stringify(userData));
+          setIsAuthenticated(true);
+
+        } catch (error) {
+          console.error("Lỗi xác thực:", error);
+          // Nếu có lỗi (token hết hạn), dọn dẹp localStorage
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('user');
         }
-      } else {
-        dispatch({ type: 'SET_LOADING', payload: false });
       }
+      setIsLoading(false);
     };
 
     initializeAuth();
   }, []);
-
-  // Login function
-  const login = async (credentials: LoginRequest): Promise<void> => {
-    dispatch({ type: 'LOGIN_START' });
-    
-    try {
-      const response = await authApi.login(credentials);
-      tokenStorage.setTokens(response.access_token, response.refresh_token);
-      
-      const user = await authApi.getCurrentUser(response.access_token);
-      
-      dispatch({
-        type: 'LOGIN_SUCCESS',
-        payload: {
-          user,
-          accessToken: response.access_token,
-          refreshToken: response.refresh_token,
-        },
-      });
-    } catch (error) {
-      dispatch({ type: 'LOGIN_FAILURE' });
-      throw error;
-    }
+  
+  const logout = () => {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('user');
+    setUser(null);
+    setIsAuthenticated(false);
   };
 
-  // Logout function
-  const logout = async (): Promise<void> => {
-    try {
-      if (state.accessToken) {
-        await authApi.logout(state.accessToken);
-      }
-    } catch (error) {
-      // Even if logout API fails, we still clear local storage
-      console.error('Logout API error:', error);
-    } finally {
-      tokenStorage.removeTokens();
-      dispatch({ type: 'LOGOUT' });
-    }
-  };
-
-  // Refresh authentication
-  const refreshAuth = async (): Promise<void> => {
-    const refreshToken = tokenStorage.getRefreshToken();
-    if (!refreshToken) {
-      throw new Error('No refresh token available');
-    }
-
-    try {
-      const response = await authApi.refreshToken({ refresh_token: refreshToken });
-      tokenStorage.setTokens(response.access_token, response.refresh_token);
-      
-      dispatch({
-        type: 'REFRESH_SUCCESS',
-        payload: {
-          accessToken: response.access_token,
-          refreshToken: response.refresh_token,
-        },
-      });
-    } catch (error) {
-      // Refresh failed, logout
-      tokenStorage.removeTokens();
-      dispatch({ type: 'LOGOUT' });
-      throw error;
-    }
-  };
-
-  // Change password
-  const changePassword = async (data: ChangePasswordRequest): Promise<void> => {
-    if (!state.accessToken) {
-      throw new Error('Not authenticated');
-    }
-    
-    await authApi.changePassword(data, state.accessToken);
-  };
-
-  // Reset password
-  const resetPassword = async (data: ResetPasswordRequest): Promise<void> => {
-    await authApi.resetPassword(data);
-  };
-
-  // Forgot password
-  const forgotPassword = async (email: string): Promise<void> => {
-    await authApi.forgotPassword(email);
-  };
-
-  // Verify email
-  const verifyEmail = async (token: string): Promise<void> => {
-    await authApi.verifyEmail(token);
-  };
-
-  // Update profile
-  const updateProfile = async (data: UpdateProfileRequest): Promise<User> => {
-    if (!state.accessToken) {
-      throw new Error('Not authenticated');
-    }
-    
-    const updatedUser = await authApi.updateProfile(data, state.accessToken);
-    
-    // Update user in state
-    dispatch({
-      type: 'SET_USER',
-      payload: updatedUser,
-    });
-    
-    return updatedUser;
-  };
-
-  // Update avatar
-  const updateAvatar = async (file: File): Promise<User> => {
-    if (!state.accessToken) {
-      throw new Error('Not authenticated');
-    }
-    
-    const updatedUser = await authApi.updateAvatar(file, state.accessToken);
-    
-    // Update user in state
-    dispatch({
-      type: 'SET_USER',
-      payload: updatedUser,
-    });
-    
-    return updatedUser;
-  };
-
-  const contextValue: AuthContextType = {
-    ...state,
-    login,
-    logout,
-    refreshAuth,
-    changePassword,
-    resetPassword,
-    forgotPassword,
-    verifyEmail,
-    updateProfile,
-    updateAvatar,
-  };
+  const value = { isAuthenticated, user, logout, isLoading };
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Custom hook to use auth context
-export function useAuth(): AuthContextType {
+// Custom hook để sử dụng context
+export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
-}
+};

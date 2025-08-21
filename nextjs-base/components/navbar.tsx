@@ -60,7 +60,7 @@ export function Navbar() {
             <div className="flex ml-4 sm:ml-0 items-center gap-2">
               <AuthButtons />
               <Link
-                href="https://github.com/HCMUTE-RTIC"
+                href="https://github.com/HCMUTE-PTIC"
                 className={buttonVariants({
                   variant: "ghost",
                   size: "icon",
@@ -80,12 +80,13 @@ export function Navbar() {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center">
+    <Link href="/" className="flex items-center gap-2.5">
       <img
-      src="/RTICwiki Logo (1).png"
-      alt="RTICwiki"
-      className="h-12 "
+      src="/only logo@4x.png"
+      alt="Logo"
+      className="w-8 h-8 object-contain"
       />
+      <h2 className="text-md font-bold font-code">RTICwiki</h2>
     </Link>
   );
 }

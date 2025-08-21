@@ -23,8 +23,6 @@ export function PlaceholderPage({
   borderColor,
   features = []
 }: PlaceholderPageProps) {
-  
-  
   return (
     <div className="container mx-auto py-16">
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
@@ -39,7 +37,6 @@ export function PlaceholderPage({
               <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-4">
                 Hãy code tại đây
               </h2>
-
               <p className="text-gray-600 dark:text-gray-400 text-lg">
                 {description}
               </p>
@@ -48,7 +45,7 @@ export function PlaceholderPage({
           
           {features.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 max-w-4xl mx-auto">
-              {features.map((feature, index: number) => (
+              {features.map((feature, index) => (
                 <div 
                   key={index}
                   className="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700 shadow-sm"

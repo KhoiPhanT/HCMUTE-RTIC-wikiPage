@@ -7,10 +7,9 @@ export function Stepper({ children }: PropsWithChildren) {
 
   return (
     <div className="flex flex-col">
-      {Children.map(children, (child, index: number) => {
+      {Children.map(children, (child, index) => {
         return (
           <div
-            key={index}
             className={cn(
               "border-l pl-12 ml-3 relative pb-1 pr-2 py-3",
               clsx({

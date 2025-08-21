@@ -53,22 +53,9 @@ export default async function MarkdownRenderer({ content }: MarkdownRendererProp
     return <div>No content available</div>;
   }
 
-  // Clean up content to remove problematic patterns
-  const cleanContent = content
-    // Remove contentReference patterns that cause MDX errors
-    .replace(/:contentReference\[oaicite:\d+\]\{index=\d+\}/g, '')
-    // Remove any remaining problematic index references
-    .replace(/\{index=\d+\}/g, '')
-    // Remove any remaining oaicite patterns
-    .replace(/\[oaicite:\d+\]/g, '')
-    // Clean up multiple spaces but preserve line breaks
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n\s*\n/g, '\n\n')
-    .trim();
-
   try {
     const { content: mdxContent } = await compileMDX({
-      source: cleanContent,
+      source: content,
       options: {
         mdxOptions: {
           remarkPlugins: [remarkGfm],
@@ -86,30 +73,14 @@ export default async function MarkdownRenderer({ content }: MarkdownRendererProp
     return <>{mdxContent}</>;
   } catch (error) {
     console.error("Error compiling markdown:", error);
-    console.error("Clean content:", cleanContent);
-    
-    // Fallback: render as plain HTML with basic markdown styling
     return (
-      <div className="prose prose-neutral dark:prose-invert max-w-none">
-        <div className="p-4 border-l-4 border-amber-500 bg-amber-50 dark:bg-amber-950/20 mb-4">
-          <p className="text-amber-700 dark:text-amber-300 text-sm">
-            ⚠️ Content rendered in safe mode due to parsing issues
-          </p>
-        </div>
-        <div 
-          className="markdown-content"
-          dangerouslySetInnerHTML={{ 
-            __html: cleanContent
-              .replace(/\n/g, '<br>')
-              .replace(/#{4}\s*(.*)/g, '<h4>$1</h4>')
-              .replace(/#{3}\s*(.*)/g, '<h3>$1</h3>')
-              .replace(/#{2}\s*(.*)/g, '<h2>$1</h2>')
-              .replace(/#{1}\s*(.*)/g, '<h1>$1</h1>')
-              .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-              .replace(/\*(.*?)\*/g, '<em>$1</em>')
-              .replace(/---/g, '<hr>')
-          }}
-        />
+      <div className="p-4 border-l-4 border-red-500 bg-red-50 dark:bg-red-950/20">
+        <p className="text-red-700 dark:text-red-300">
+          Error rendering markdown content
+        </p>
+        <pre className="text-sm text-red-600 dark:text-red-400 mt-2 whitespace-pre-wrap">
+          {content}
+        </pre>
       </div>
     );
   }
